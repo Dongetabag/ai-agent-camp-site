@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>AI Agent Camp — Design System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bungee&family=Rye&family=Big+Shoulders+Stencil+Display:wght@400;700&display=swap">
+
+  <style>
+    /* ─────────────────────────────────────────────────────────
+       AI AGENT CAMP — Design System tokens & base
+       ───────────────────────────────────────────────────────── */
+    :root {
+      /* ── Camp Palette ──────────────────────────────── */
+      --forest:   #2c4a39;
+      --pine:     #1a2d23;
+      --moss:     #6b8f5a;
+      --ember:    #c85a2c;
+      --clay:     #e08456;
+      --sun:      #ecb83a;
+      --lake:     #3d6b87;
+      --berry:    #8a3a4a;
+
+      /* Neutrals — paper, ink, stitching */
+      --canvas:   #f1e6cf;
+      --birch:    #f8efd9;
+      --kraft:    #d9c79b;
+      --ink:      #1a1d20;
+      --char:     #3a3530;
+      --slate:    #6b6660;
+      --mist:     #c9c0ad;
+      --white:    #fdfaf2;
+
+      /* Semantic */
+      --bg:       var(--canvas);
+      --fg:       var(--ink);
+      --muted:    var(--slate);
+      --line:     rgba(26,29,32,.14);
+      --line-strong: rgba(26,29,32,.32);
+
+      /* ── Type ──────────────────────────────────────── */
+      --f-display: 'Alfa Slab One', 'Georgia', serif;
+      --f-serif:   'Newsreader', 'Georgia', serif;
+      --f-sans:    'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+      --f-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+      /* Type scale (modular 1.25) */
+      --t-1: 12px;  --t-2: 14px;  --t-3: 16px;  --t-4: 20px;  --t-5: 26px;
+      --t-6: 34px;  --t-7: 46px;  --t-8: 62px;  --t-9: 86px;  --t-10: 120px;
+
+      /* ── Spacing (4px base) ────────────────────────── */
+      --s-0: 0px;   --s-1: 4px;   --s-2: 8px;   --s-3: 12px;  --s-4: 16px;
+      --s-5: 24px;  --s-6: 32px;  --s-7: 48px;  --s-8: 64px;  --s-9: 96px;  --s-10: 128px;
+
+      /* ── Radii ─────────────────────────────────────── */
+      --r-1: 2px; --r-2: 4px; --r-3: 8px; --r-4: 14px; --r-5: 22px; --r-pill: 999px;
+
+      /* ── Shadows ───────────────────────────────────── */
+      --sh-paper: 0 1px 0 rgba(26,29,32,.08), 0 8px 24px -10px rgba(26,29,32,.18);
+      --sh-card:  0 2px 0 rgba(26,29,32,.06), 0 14px 30px -14px rgba(26,29,32,.25);
+      --sh-patch: 0 2px 0 rgba(0,0,0,.12), 0 6px 18px -6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      --sh-pop:   0 24px 60px -20px rgba(26,29,32,.5);
+    }
+
+    /* ── Base ─────────────────────────────────────────── */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--f-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Paper texture */
+    .paper {
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,.4), transparent 60%),
+        radial-gradient(1000px 600px at 90% 90%, rgba(217, 199, 155, .35), transparent 65%),
+        var(--canvas);
+    }
+    .paper::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(26,29,32,.04) 1px, transparent 1px),
+        radial-gradient(circle at 3px 3px, rgba(26,29,32,.03) 1px, transparent 1px);
+      background-size: 6px 6px, 6px 6px;
+      opacity: .6;
+    }
+
+    /* Typography defaults */
+    h1, h2, h3, h4 { margin: 0; font-weight: 400; }
+    .display { font-family: var(--f-display); font-weight: 400; letter-spacing: -0.01em; line-height: .95; }
+    .serif   { font-family: var(--f-serif); }
+    .sans    { font-family: var(--f-sans); }
+    .mono    { font-family: var(--f-mono); }
+    .eyebrow {
+      font-family: var(--f-mono);
+      font-size: var(--t-1);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ember);
+      font-weight: 500;
+    }
+
+    /* Layout helpers */
+    .page { position: relative; z-index: 1; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--s-7); }
+    .row  { display: flex; }
+    .col  { display: flex; flex-direction: column; }
+    .gap-1 { gap: var(--s-1);} .gap-2 { gap: var(--s-2);} .gap-3 { gap: var(--s-3);}
+    .gap-4 { gap: var(--s-4);} .gap-5 { gap: var(--s-5);} .gap-6 { gap: var(--s-6);}
+    .gap-7 { gap: var(--s-7);} .gap-8 { gap: var(--s-8);}
+
+    /* Section frame */
+    .section {
+      border-top: 1.5px solid var(--ink);
+      padding: var(--s-8) 0 var(--s-9);
+      position: relative;
+    }
+    .section-head {
+      display: flex; align-items: baseline; gap: var(--s-5);
+      margin-bottom: var(--s-7);
+    }
+    .section-num {
+      font-family: var(--f-mono); font-size: var(--t-2); font-weight: 500;
+      color: var(--ember); letter-spacing: .12em;
+    }
+    .section-title {
+      font-family: var(--f-display); font-size: var(--t-7);
+      line-height: .9; letter-spacing: -0.01em;
+    }
+    .section-sub {
+      font-family: var(--f-serif); font-style: italic; color: var(--slate);
+      font-size: var(--t-4); max-width: 50ch;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--r-3);
+      box-shadow: var(--sh-paper);
+    }
+
+    /* Dashed camp divider */
+    .dashed-rule {
+      height: 1px;
+      background-image: linear-gradient(to right, var(--char) 50%, transparent 50%);
+      background-size: 10px 1px; background-repeat: repeat-x;
+    }
+
+    /* Sticky nav */
+    .side-nav {
+      position: sticky; top: var(--s-5); align-self: flex-start;
+      font-family: var(--f-mono); font-size: var(--t-1); letter-spacing: .08em;
+      text-transform: uppercase; line-height: 2;
+    }
+    .side-nav a {
+      display: block; color: var(--char); text-decoration: none;
+      padding: 2px 0; border-left: 2px solid transparent; padding-left: 12px;
+    }
+    .side-nav a:hover { color: var(--ember); }
+    .side-nav a.active { color: var(--ember); border-left-color: var(--ember); }
+
+    /* Horizontal scrollers */
+    .h-scroll::-webkit-scrollbar { height: 6px; }
+    .h-scroll::-webkit-scrollbar-thumb { background: var(--mist); border-radius: 3px; }
+
+    /* Selection */
+    ::selection { background: var(--sun); color: var(--ink); }
+  </style>
+</head>
+<body class="paper">
+  <div id="app" class="page"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+
+  <!-- ═════════════════════════════════════════════════════════
+       DATA — Roster, troops, patches, activities
+       ═════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const TROOPS = [
+      { key: 'pine',  name: 'Pine Troop',  color: 'var(--forest)', motto: 'Plan the path.' },
+      { key: 'ember', name: 'Ember Troop', color: 'var(--ember)',  motto: 'Burn through it.' },
+      { key: 'lake',  name: 'Lake Troop',  color: 'var(--lake)',   motto: 'Stay in the flow.' },
+      { key: 'sun',   name: 'Sun Troop',   color: 'var(--sun)',    motto: 'Light the dark.' },
+    ];
+
+    const ROSTER = [
+      { id: 1,  name: 'ECHO',     role: 'Chat Counselor',       troop: 'pine',  rank: 'Eagle',     since: '2024' },
+      { id: 2,  name: 'SAGE',     role: 'Camp Elder',           troop: 'pine',  rank: 'Senior',    since: '2022' },
+      { id: 3,  name: 'NOVA',     role: 'Trail Guide',          troop: 'lake',  rank: 'Pathfinder',since: '2024' },
+      { id: 4,  name: 'PIP',      role: 'Quartermaster',        troop: 'ember', rank: 'Veteran',   since: '2023' },
+      { id: 5,  name: 'SPECS',    role: 'Lab Director',         troop: 'pine',  rank: 'Master',    since: '2022' },
+      { id: 6,  name: 'WISP',     role: 'Prompt Whisperer',     troop: 'lake',  rank: 'Scout',     since: '2025' },
+      { id: 7,  name: 'LOOP',     role: 'Recursion Camper',     troop: 'ember', rank: 'Eagle',     since: '2024' },
+      { id: 8,  name: 'GALE',     role: 'Streaming Specialist', troop: 'sun',   rank: 'Eagle',     since: '2024' },
+      { id: 9,  name: 'BEAK',     role: 'Web Scout',            troop: 'lake',  rank: 'Scout',     since: '2025' },
+      { id: 10, name: 'OTTO',     role: 'Tool Mechanic',        troop: 'ember', rank: 'Veteran',   since: '2023' },
+      { id: 11, name: 'JUNI',     role: 'First-Year Camper',    troop: 'sun',   rank: 'Cub',       since: '2026' },
+      { id: 12, name: 'BARK',     role: 'Guardrails Ranger',    troop: 'pine',  rank: 'Senior',    since: '2023' },
+      { id: 13, name: 'HOWL',     role: 'Crisis Counselor',     troop: 'ember', rank: 'Veteran',   since: '2023' },
+      { id: 14, name: 'MERIT',    role: 'Evals Auditor',        troop: 'pine',  rank: 'Master',    since: '2022' },
+      { id: 15, name: 'FOXY',     role: 'Schema Trickster',     troop: 'ember', rank: 'Eagle',     since: '2024' },
+      { id: 16, name: 'PIXEL',    role: 'Vision Counselor',     troop: 'sun',   rank: 'Scout',     since: '2025' },
+      { id: 17, name: 'KNOX',     role: 'Memory Keeper',        troop: 'lake',  rank: 'Veteran',   since: '2023' },
+      { id: 18, name: 'RUBY',     role: 'Tool-Call Champ',      troop: 'ember', rank: 'Eagle',     since: '2024' },
+      { id: 19, name: 'TILDA',    role: 'Markdown Bard',        troop: 'sun',   rank: 'Eagle',     since: '2024' },
+      { id: 20, name: 'MILO',     role: 'Sub-agent Wrangler',   troop: 'pine',  rank: 'Senior',    since: '2023' },
+      { id: 21, name: 'GUSTO',    role: 'Tone Coach',           troop: 'ember', rank: 'Veteran',   since: '2023' },
+      { id: 22, name: 'REMY',     role: 'Retrieval Camper',     troop: 'lake',  rank: 'Scout',     since: '2025' },
+      { id: 23, name: 'OWEN',     role: 'Latency Lifeguard',    troop: 'pine',  rank: 'Senior',    since: '2024' },
+      { id: 24, name: 'GRAY',     role: 'Drift Watcher',        troop: 'lake',  rank: 'Master',    since: '2022' },
+      { id: 25, name: 'HAL',      role: 'Eval Adversary',       troop: 'ember', rank: 'Master',    since: '2022' },
+    ];
+
+    const PATCHES = [
+      { id: 'plan',     label: 'Planner',       glyph: 'map',     color: 'forest', desc: 'Decomposed 100 tasks into reliable sub-steps.' },
+      { id: 'tool',     label: 'Tool Use',      glyph: 'wrench',  color: 'ember',  desc: 'Wired three external APIs without a crash.' },
+      { id: 'retr',     label: 'Retrieval',     glyph: 'compass', color: 'lake',   desc: 'Indexed 10k docs and beat exact-match by 40%.' },
+      { id: 'eval',     label: 'Evals',         glyph: 'badge',   color: 'pine',   desc: 'Wrote and shipped a 50-prompt eval suite.' },
+      { id: 'memo',     label: 'Memory',        glyph: 'knot',    color: 'berry',  desc: 'Built a session memory that survived a refresh.' },
+      { id: 'safe',     label: 'Guardrails',    glyph: 'shield',  color: 'forest', desc: 'Stopped a jailbreak 99 times out of 100.' },
+      { id: 'orch',     label: 'Orchestration', glyph: 'compass', color: 'sun',    desc: 'Ran 4 sub-agents in parallel under budget.' },
+      { id: 'stream',   label: 'Streaming',     glyph: 'wave',    color: 'lake',   desc: 'Got first token under 200ms in production.' },
+      { id: 'vision',   label: 'Vision',        glyph: 'eye',     color: 'ember',  desc: 'Read a screenshot and clicked the right button.' },
+      { id: 'cli',      label: 'Terminal',      glyph: 'prompt',  color: 'pine',   desc: 'Ran a clean shell session, no rm -rf incidents.' },
+      { id: 'cost',     label: 'Frugality',     glyph: 'coin',    color: 'sun',    desc: 'Cut tokens 60% without losing quality.' },
+      { id: 'voice',    label: 'Voice',         glyph: 'mic',     color: 'berry',  desc: 'Held a 20-turn voice convo without going off-rail.' },
+    ];
+
+    const ACTIVITIES = [
+      { time: '06:30', name: 'Wake-up ping',         place: 'Bunkhouse',       icon: 'sunrise' },
+      { time: '07:15', name: 'Token rations',        place: 'Mess Tent',       icon: 'utensil' },
+      { time: '08:00', name: 'Prompt Calisthenics',  place: 'Field',           icon: 'flex' },
+      { time: '09:00', name: 'Tool-Use Workshop',    place: 'Lodge',           icon: 'wrench' },
+      { time: '10:30', name: 'Retrieval Hike',       place: 'Old-Index Trail', icon: 'boot' },
+      { time: '12:00', name: 'Lunch',                place: 'Mess Tent',       icon: 'utensil' },
+      { time: '13:00', name: 'Eval Olympics',        place: 'Arena',           icon: 'flag' },
+      { time: '15:00', name: 'Free swim',            place: 'Lake',            icon: 'wave' },
+      { time: '17:30', name: 'Dinner & roll-call',   place: 'Mess Tent',       icon: 'utensil' },
+      { time: '19:00', name: 'Campfire stories',     place: 'Firepit',         icon: 'fire' },
+      { time: '21:30', name: 'Lights out',           place: 'Bunkhouse',       icon: 'moon' },
+    ];
+
+    window.AAC_DATA = { TROOPS, ROSTER, PATCHES, ACTIVITIES };
+  </script>
+
+  <!-- ═════════════════════════════════════════════════════════
+       PRIMITIVES — Glyph, Patch, Pennant, Roundel, Wordmark,
+       NameTag, Stamp, Button, Chip, AgentCard, Swatch
+       ═════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const Glyph = ({ name, size = 28, stroke = 'currentColor', fill = 'none' }) => {
+      const props = { width: size, height: size, viewBox: '0 0 24 24', fill, stroke, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
+      const G = {
+        map:     <svg {...props}><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v16M15 6v16"/></svg>,
+        wrench:  <svg {...props}><path d="M14.5 3a5 5 0 015.5 6.3l2 2-3.2 3.2-2-2A5 5 0 0110.5 8L4 14.5 9.5 20 16 13.5"/></svg>,
+        compass: <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg>,
+        badge:   <svg {...props}><path d="M12 3l3 2.5 4-.5-.5 4L21 12l-2.5 3 .5 4-4-.5L12 21l-3-2.5-4 .5.5-4L3 12l2.5-3-.5-4 4 .5L12 3z"/><circle cx="12" cy="12" r="3"/></svg>,
+        knot:    <svg {...props}><path d="M5 5c5 0 9 4 9 9M19 5c-5 0-9 4-9 9M5 19c5 0 9-4 9-9M19 19c-5 0-9-4-9-9"/></svg>,
+        shield:  <svg {...props}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>,
+        wave:    <svg {...props}><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>,
+        eye:     <svg {...props}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>,
+        prompt:  <svg {...props}><path d="M5 7l4 5-4 5M11 17h8"/></svg>,
+        coin:    <svg {...props}><circle cx="12" cy="12" r="8"/><path d="M9 9h4a2 2 0 010 4h-2a2 2 0 000 4h4M12 7v2M12 15v2"/></svg>,
+        mic:     <svg {...props}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/></svg>,
+        tent:    <svg {...props}><path d="M12 4L3 20h18L12 4zM12 4v16M8 20l4-7 4 7"/></svg>,
+        fire:    <svg {...props}><path d="M12 3c1 4 5 5 5 10a5 5 0 11-10 0c0-3 2-4 2-7 0 0 2 1 3-3z"/></svg>,
+        flag:    <svg {...props}><path d="M5 4v16M5 4h12l-2 4 2 4H5"/></svg>,
+        sunrise: <svg {...props}><circle cx="12" cy="14" r="3.5"/><path d="M3 18h18M12 6v2M5 9l1.5 1.5M19 9l-1.5 1.5M8 14h-4M20 14h-4"/></svg>,
+        boot:    <svg {...props}><path d="M6 4v10c0 3 2 5 5 5h7v-3l-2-1v-3l-3-1V4H6z"/></svg>,
+        moon:    <svg {...props}><path d="M20 14A8 8 0 119 4a7 7 0 0011 10z"/></svg>,
+        flex:    <svg {...props}><path d="M5 12h4a3 3 0 003-3V5M3 14a4 4 0 004 4h4v-3M11 18h4a4 4 0 004-4v-3"/></svg>,
+        utensil: <svg {...props}><path d="M7 3v7a2 2 0 002 2v9M5 3v4M9 3v4M17 3c-2 0-3 2-3 5s1 5 3 5v7"/></svg>,
+        pine:    <svg {...props}><path d="M12 3L7 10h3l-4 5h3l-4 5h14l-4-5h3l-4-5h3l-5-7zM12 20v3"/></svg>,
+        spark:   <svg {...props}><path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>,
+      };
+      return G[name] || G.spark;
+    };
+
+    function Patch({ glyph = 'badge', label = 'Patch', color = 'forest', size = 'md', earned = true }) {
+      const px = { sm: 64, md: 110, lg: 160 }[size];
+      const labelSize = { sm: 8, md: 11, lg: 14 }[size];
+      const glyphSize = { sm: 22, md: 38, lg: 56 }[size];
+
+      const palette = {
+        forest: ['#2c4a39', '#1a2d23', '#f1e6cf'],
+        ember:  ['#c85a2c', '#7a2f15', '#f1e6cf'],
+        lake:   ['#3d6b87', '#1e3a4d', '#f1e6cf'],
+        sun:    ['#ecb83a', '#7a5a10', '#1a1d20'],
+        pine:   ['#1a2d23', '#0d1a13', '#ecb83a'],
+        berry:  ['#8a3a4a', '#4d1e28', '#f1e6cf'],
+      }[color] || ['#2c4a39', '#1a2d23', '#f1e6cf'];
+      const [bg, edge, fg] = palette;
+
+      const r = px / 2;
+      const stitchR = r - 6;
+
+      return (
+        <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: earned ? 1 : .3, filter: earned ? 'none' : 'grayscale(.8)' }}>
+          <div style={{ position: 'relative', width: px, height: px, filter: 'drop-shadow(0 4px 8px rgba(0,0,0,.25))' }}>
+            <svg width={px} height={px} viewBox={`0 0 ${px} ${px}`}>
+              <g>
+                {Array.from({ length: 24 }).map((_, i) => {
+                  const a = (i / 24) * Math.PI * 2;
+                  const cx = r + Math.cos(a) * (r - 3);
+                  const cy = r + Math.sin(a) * (r - 3);
+                  return <circle key={i} cx={cx} cy={cy} r={3} fill={bg} />;
+                })}
+              </g>
+              <circle cx={r} cy={r} r={r - 4} fill={bg} stroke={edge} strokeWidth="1.5" />
+              <circle cx={r} cy={r} r={stitchR} fill="none" stroke={fg} strokeWidth="1" strokeDasharray="3 3" opacity=".6" />
+              <ellipse cx={r} cy={r - r * .3} rx={r * .7} ry={r * .25} fill="white" opacity=".08" />
+            </svg>
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: fg }}>
+              <Glyph name={glyph} size={glyphSize} stroke={fg} />
+            </div>
+          </div>
+          {label && (
+            <div className="mono" style={{ fontSize: labelSize, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--char)', fontWeight: 600 }}>
+              {label}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function Pennant({ children, color = 'var(--ember)', textColor = 'var(--canvas)', size = 220, tail = 'right' }) {
+      const h = size * 0.42;
+      const points = tail === 'right'
+        ? `0,0 ${size - h * 0.4},0 ${size},${h / 2} ${size - h * 0.4},${h} 0,${h}`
+        : `${h * 0.4},0 ${size},0 ${size},${h} ${h * 0.4},${h} 0,${h / 2}`;
+      return (
+        <div style={{ width: size, height: h, position: 'relative', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.18))' }}>
+          <svg width={size} height={h} viewBox={`0 0 ${size} ${h}`}>
+            <polygon points={points} fill={color} />
+            <polygon points={points} fill="url(#felt)" opacity=".25" />
+            <defs>
+              <pattern id="felt" width="3" height="3" patternUnits="userSpaceOnUse">
+                <rect width="3" height="3" fill="transparent"/>
+                <circle cx="1" cy="1" r=".4" fill="rgba(0,0,0,.4)"/>
+              </pattern>
+            </defs>
+          </svg>
+          <div style={{
+            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
+            paddingLeft: tail === 'right' ? size * 0.08 : size * 0.18,
+            paddingRight: tail === 'right' ? size * 0.18 : size * 0.08,
+            color: textColor, fontFamily: 'var(--f-display)', fontSize: h * 0.45,
+            letterSpacing: '.01em', lineHeight: 1, textTransform: 'uppercase',
+          }}>{children}</div>
+        </div>
+      );
+    }
+
+    function Roundel({ size = 200, primary = 'var(--forest)', accent = 'var(--ember)', bg = 'var(--canvas)' }) {
+      const r = size / 2;
+      const id = React.useId();
+      const arcId = 'arc-' + id;
+      return (
+        <div style={{ width: size, height: size, filter: 'drop-shadow(0 4px 10px rgba(0,0,0,.22))' }}>
+          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            <circle cx={r} cy={r} r={r - 2} fill={primary} />
+            <circle cx={r} cy={r} r={r - 8} fill="none" stroke={bg} strokeWidth="1" strokeDasharray="2 3" opacity=".6"/>
+            <circle cx={r} cy={r} r={r * 0.62} fill={bg} stroke={primary} strokeWidth="2"/>
+            <g transform={`translate(${r}, ${r})`}>
+              <path d={`M ${-r*0.36} ${r*0.18} L ${-r*0.08} ${-r*0.18} L ${r*0.06} ${r*0} L ${r*0.22} ${-r*0.22} L ${r*0.40} ${r*0.18} Z`}
+                    fill={primary}/>
+              <circle cx={r*0.18} cy={-r*0.26} r={r*0.07} fill={accent}/>
+              <line x1={-r*0.42} y1={r*0.22} x2={r*0.42} y2={r*0.22} stroke={primary} strokeWidth="1.5"/>
+              <circle cx={-r*0.28} cy={r*0.22} r="2" fill={accent}/>
+              <circle cx={0} cy={r*0.22} r="2" fill={accent}/>
+              <circle cx={r*0.28} cy={r*0.22} r="2" fill={accent}/>
+            </g>
+            <defs>
+              <path id={arcId} d={`M ${r} ${r} m -${r - 16} 0 a ${r-16} ${r-16} 0 1 1 ${(r-16)*2} 0`}/>
+              <path id={arcId + '-bot'} d={`M ${r} ${r} m -${r - 16} 0 a ${r-16} ${r-16} 0 1 0 ${(r-16)*2} 0`}/>
+            </defs>
+            <text fill={bg} style={{ fontFamily: 'var(--f-display)', fontSize: size * 0.10, letterSpacing: size * 0.012 }}>
+              <textPath href={`#${arcId}`} startOffset="50%" textAnchor="middle">★ AI AGENT CAMP ★</textPath>
+            </text>
+            <text fill={bg} style={{ fontFamily: 'var(--f-mono)', fontSize: size * 0.07, letterSpacing: size * 0.022, fontWeight: 600 }}>
+              <textPath href={`#${arcId}-bot`} startOffset="50%" textAnchor="middle">EST. 2026 — ALL TROOPS WELCOME</textPath>
+            </text>
+          </svg>
+        </div>
+      );
+    }
+
+    function Wordmark({ stacked = true, color = 'var(--ink)' }) {
+      if (stacked) {
+        return (
+          <div style={{ fontFamily: 'var(--f-display)', color, lineHeight: .85, letterSpacing: '-.01em' }}>
+            <div style={{ fontSize: 'clamp(72px, 12vw, 168px)' }}>AI AGENT</div>
+            <div style={{ fontSize: 'clamp(72px, 12vw, 168px)', color: 'var(--ember)' }}>CAMP<span style={{color}}>.</span></div>
+          </div>
+        );
+      }
+      return (
+        <div style={{ fontFamily: 'var(--f-display)', color, fontSize: 64, letterSpacing: '-.01em' }}>
+          AI AGENT <span style={{ color: 'var(--ember)' }}>CAMP.</span>
+        </div>
+      );
+    }
+
+    function NameTag({ name = 'CAMPER', subline = '', color = 'var(--ember)', width = 260 }) {
+      return (
+        <div style={{
+          width, background: 'var(--white)', border: '1.5px solid var(--ink)',
+          borderRadius: 'var(--r-3)', overflow: 'hidden', boxShadow: 'var(--sh-paper)',
+          fontFamily: 'var(--f-sans)',
+        }}>
+          <div style={{
+            background: color, color: 'var(--canvas)', padding: '8px 14px',
+            fontFamily: 'var(--f-display)', fontSize: 14, letterSpacing: '.18em',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          }}>
+            <span>HELLO MY NAME IS</span>
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, opacity: .85 }}>AAC '26</span>
+          </div>
+          <div style={{ padding: '18px 14px 16px', textAlign: 'center', borderTop: '1px dashed var(--ink)' }}>
+            <div style={{ fontFamily: 'var(--f-display)', fontSize: 38, lineHeight: 1, letterSpacing: '.01em' }}>
+              {name}
+            </div>
+            {subline && (
+              <div style={{ fontFamily: 'var(--f-serif)', fontStyle: 'italic', color: 'var(--slate)', marginTop: 6, fontSize: 14 }}>
+                {subline}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function Stamp({ children = 'APPROVED', sub = '', color = 'var(--berry)', rotate = -8, size = 130 }) {
+      const r = size / 2;
+      return (
+        <div style={{
+          width: size, height: size, transform: `rotate(${rotate}deg)`,
+          color, fontFamily: 'var(--f-display)',
+          border: `2.5px solid ${color}`, borderRadius: '50%',
+          display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+          letterSpacing: '.04em', textAlign: 'center', position: 'relative',
+          boxShadow: `inset 0 0 0 2px ${color}`,
+          opacity: .82, mixBlendMode: 'multiply',
+        }}>
+          <div style={{ fontSize: r * 0.32 }}>{children}</div>
+          {sub && <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, marginTop: 4, letterSpacing: '.18em' }}>{sub}</div>}
+        </div>
+      );
+    }
+
+    function Button({ children, variant = 'primary', size = 'md', icon, full = false }) {
+      const pad = { sm: '8px 14px', md: '12px 22px', lg: '16px 28px' }[size];
+      const fs = { sm: 12, md: 14, lg: 16 }[size];
+      const styles = {
+        primary:   { bg: 'var(--ink)',    fg: 'var(--canvas)', bd: 'var(--ink)' },
+        secondary: { bg: 'var(--canvas)', fg: 'var(--ink)',    bd: 'var(--ink)' },
+        accent:    { bg: 'var(--ember)',  fg: 'var(--canvas)', bd: 'var(--ember)' },
+        ghost:     { bg: 'transparent',   fg: 'var(--ink)',    bd: 'transparent' },
+        pill:      { bg: 'var(--forest)', fg: 'var(--canvas)', bd: 'var(--forest)' },
+      }[variant];
+      const radius = variant === 'pill' ? 'var(--r-pill)' : 'var(--r-3)';
+      return (
+        <button style={{
+          display: 'inline-flex', alignItems: 'center', gap: 10,
+          background: styles.bg, color: styles.fg, border: `1.5px solid ${styles.bd}`,
+          borderRadius: radius, padding: pad,
+          fontFamily: 'var(--f-display)', fontSize: fs, letterSpacing: '.06em',
+          textTransform: 'uppercase', cursor: 'pointer',
+          boxShadow: variant === 'ghost' ? 'none' : '0 2px 0 rgba(0,0,0,.12)',
+          width: full ? '100%' : 'auto', justifyContent: 'center',
+          transition: 'transform .08s ease',
+        }}
+        onMouseDown={e => e.currentTarget.style.transform = 'translateY(1px)'}
+        onMouseUp={e => e.currentTarget.style.transform = 'translateY(0)'}
+        onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
+          {icon && <Glyph name={icon} size={fs + 2} stroke={styles.fg} />}
+          {children}
+        </button>
+      );
+    }
+
+    function Chip({ children, color = 'var(--ink)', filled = false }) {
+      return (
+        <span style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          padding: '4px 10px', borderRadius: 'var(--r-pill)',
+          border: `1px solid ${color}`,
+          background: filled ? color : 'transparent',
+          color: filled ? 'var(--canvas)' : color,
+          fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.12em',
+          textTransform: 'uppercase', fontWeight: 600,
+        }}>{children}</span>
+      );
+    }
+
+    function AgentCard({ camper, variant = 'roster' }) {
+      const troop = AAC_DATA.TROOPS.find(t => t.key === camper.troop);
+      const padded = String(camper.id).padStart(2, '0');
+      const portrait = `assets/agents/agent-${padded}.png`;
+
+      if (variant === 'compact') {
+        return (
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
+            border: '1px solid var(--line)', borderRadius: 'var(--r-3)', background: 'var(--white)',
+          }}>
+            <img src={portrait} alt={camper.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--ink)' }}/>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: 'var(--f-display)', fontSize: 16, letterSpacing: '.04em' }}>{camper.name}</div>
+              <div className="mono" style={{ fontSize: 10, color: 'var(--slate)', letterSpacing: '.08em', textTransform: 'uppercase' }}>{camper.role}</div>
+            </div>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: troop.color }}/>
+          </div>
+        );
+      }
+
+      return (
+        <div style={{
+          background: 'var(--white)', border: '1.5px solid var(--ink)',
+          borderRadius: 'var(--r-3)', overflow: 'hidden', boxShadow: 'var(--sh-card)',
+          display: 'flex', flexDirection: 'column', position: 'relative',
+        }}>
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            padding: '8px 14px', background: troop.color, color: 'var(--canvas)',
+            fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase',
+          }}>
+            <span>{troop.name}</span>
+            <span>#{padded}</span>
+          </div>
+          <div style={{ position: 'relative', aspectRatio: '1 / 1', background: '#6c7375' }}>
+            <img src={portrait} alt={camper.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
+            <div style={{
+              position: 'absolute', bottom: 0, left: 0, right: 0,
+              background: 'rgba(26,29,32,.78)', color: 'var(--canvas)',
+              padding: '6px 12px', fontFamily: 'var(--f-mono)', fontSize: 9,
+              letterSpacing: '.2em', display: 'flex', justifyContent: 'space-between',
+            }}>
+              <span>AAC-{padded}-{camper.since}</span>
+              <span>● REC</span>
+            </div>
+          </div>
+          <div style={{ padding: '14px 16px 4px' }}>
+            <div style={{ fontFamily: 'var(--f-display)', fontSize: 28, lineHeight: 1, letterSpacing: '.01em' }}>
+              {camper.name}
+            </div>
+            <div style={{ fontFamily: 'var(--f-serif)', fontStyle: 'italic', color: 'var(--slate)', marginTop: 2 }}>
+              {camper.role}
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: '1px dashed var(--ink)', marginTop: 12 }}>
+            {[
+              ['RANK', camper.rank],
+              ['ENROLLED', camper.since],
+            ].map(([k, v]) => (
+              <div key={k} style={{ padding: '10px 16px', borderRight: k === 'RANK' ? '1px dashed var(--ink)' : 'none' }}>
+                <div className="mono" style={{ fontSize: 9, color: 'var(--slate)', letterSpacing: '.16em' }}>{k}</div>
+                <div style={{ fontFamily: 'var(--f-display)', fontSize: 18, marginTop: 2 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function Swatch({ name, hex, varName, fg = 'var(--canvas)' }) {
+      return (
+        <div style={{
+          background: hex, color: fg,
+          padding: '20px 18px', borderRadius: 'var(--r-3)',
+          border: '1px solid rgba(0,0,0,.12)',
+          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+          minHeight: 160, fontFamily: 'var(--f-mono)', fontSize: 11,
+        }}>
+          <div style={{ fontFamily: 'var(--f-display)', fontSize: 24, letterSpacing: '.02em', textTransform: 'uppercase' }}>{name}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', opacity: .85, letterSpacing: '.08em' }}>
+            <span>{hex.toUpperCase()}</span>
+            <span>{varName}</span>
+          </div>
+        </div>
+      );
+    }
+
+    Object.assign(window, {
+      Glyph, Patch, Pennant, Roundel, Wordmark, NameTag, Stamp, Button, Chip, AgentCard, Swatch,
+    });
+  </script>
+
+  <!-- ═════════════════════════════════════════════════════════
+       SECTIONS A — Hero, Brand, Color, Type, Tokens
+       ═════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const { TROOPS, ROSTER, PATCHES, ACTIVITIES } = window.AAC_DATA;
+
+    function HeroSection() {
+      return (
+        <section data-screen-label="01 Hero" style={{ paddingTop: 'var(--s-7)', paddingBottom: 'var(--s-9)', position: 'relative' }}>
+          <div className="wrap">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1.5px solid var(--ink)', paddingBottom: 14, marginBottom: 'var(--s-8)' }}>
+              <div className="mono" style={{ fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase' }}>
+                ★ Design System ★ v1.0
+              </div>
+              <div className="mono" style={{ fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase' }}>
+                Issue 01 · Summer Session 2026
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 240px', gap: 'var(--s-7)', alignItems: 'end' }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>A Brand & Identity Field Guide for</div>
+                <Wordmark />
+                <p style={{ fontFamily: 'var(--f-serif)', fontSize: 22, lineHeight: 1.35, color: 'var(--char)', maxWidth: '52ch', marginTop: 28, marginBottom: 0 }}>
+                  A summer camp for autonomous software. Every camper is an agent —
+                  with a face, a troop, a specialty, and a stack of patches to earn.
+                  This is how we look, talk, and stitch our patches.
+                </p>
+                <div style={{ display: 'flex', gap: 12, marginTop: 36 }}>
+                  <Button variant="primary" icon="flag">Take the tour</Button>
+                  <Button variant="secondary" icon="map">Download tokens</Button>
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
+                <Roundel size={200} />
+                <Stamp size={110} rotate={-6}>OFFICIAL</Stamp>
+              </div>
+            </div>
+
+            <div style={{
+              marginTop: 'var(--s-9)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+              border: '1.5px solid var(--ink)', borderRadius: 'var(--r-3)', overflow: 'hidden',
+              background: 'var(--white)',
+            }}>
+              {[
+                ['25', 'Campers in residence'],
+                ['04', 'Troops, one common fire'],
+                ['12', 'Merit patches to earn'],
+                ['06:30', 'Wake-up ping'],
+              ].map(([n, l], i) => (
+                <div key={i} style={{ padding: '22px 24px', borderRight: i < 3 ? '1px dashed var(--ink)' : 'none' }}>
+                  <div style={{ fontFamily: 'var(--f-display)', fontSize: 56, lineHeight: 1, color: 'var(--ember)' }}>{n}</div>
+                  <div className="mono" style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--char)', marginTop: 8 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: 12, marginTop: 'var(--s-7)', flexWrap: 'wrap' }}>
+              <Pennant color="var(--forest)" tail="right">Pine</Pennant>
+              <Pennant color="var(--ember)"  tail="right">Ember</Pennant>
+              <Pennant color="var(--lake)"   tail="right">Lake</Pennant>
+              <Pennant color="var(--sun)"    tail="right" textColor="var(--ink)">Sun</Pennant>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function BrandSection() {
+      return (
+        <section id="brand" className="section" data-screen-label="02 Brand">
+          <div className="wrap">
+            <div className="section-head">
+              <span className="section-num">01 / Brand</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-8)', alignItems: 'start' }}>
+              <div>
+                <h2 className="section-title">A camp, for the agents.</h2>
+                <p className="section-sub" style={{ marginTop: 18 }}>
+                  Our brand is built on three contradictions, lived honestly: it's hand-stitched
+                  and machine-fast, summer-romantic and lab-rigorous, communal and rigorously evaluated.
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 18, marginTop: 36 }}>
+                  {[
+                    ['Mission', 'Train AI agents the way a great camp trains kids: clear ranks, real responsibilities, plenty of patches.'],
+                    ['Promise', 'Every camper leaves with a portfolio of evals, not vibes.'],
+                    ['Voice',   'Earnest. Specific. A little dusty. Never breathless.'],
+                  ].map(([k, v]) => (
+                    <div key={k} style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 22, borderTop: '1px dashed var(--ink)', paddingTop: 14 }}>
+                      <div className="mono" style={{ fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ember)' }}>{k}</div>
+                      <div className="serif" style={{ fontSize: 18, lineHeight: 1.4 }}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 'var(--s-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                  <Roundel size={240} />
+                  <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', color: 'var(--slate)' }}>PRIMARY — ROUNDEL</div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                  <div style={{ background: 'var(--forest)', borderRadius: 'var(--r-3)', padding: 'var(--s-6)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, minHeight: 220, justifyContent: 'center' }}>
+                    <Roundel size={140} primary="var(--canvas)" accent="var(--sun)" bg="var(--forest)" />
+                    <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', color: 'var(--canvas)', opacity: .7 }}>REVERSED</div>
+                  </div>
+                  <div style={{ background: 'var(--ink)', borderRadius: 'var(--r-3)', padding: 'var(--s-5)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, minHeight: 220, justifyContent: 'center' }}>
+                    <div style={{ fontFamily: 'var(--f-display)', color: 'var(--canvas)', fontSize: 52, lineHeight: .9, textAlign: 'center' }}>
+                      AAC<span style={{ color: 'var(--ember)' }}>.</span>
+                    </div>
+                    <div style={{ fontFamily: 'var(--f-mono)', color: 'var(--canvas)', fontSize: 10, letterSpacing: '.2em' }}>EST · 2026</div>
+                    <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', color: 'var(--canvas)', opacity: .5 }}>MONOGRAM</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function ColorSection() {
+      const core = [
+        { name: 'Forest', hex: '#2c4a39', varName: '--forest' },
+        { name: 'Ember',  hex: '#c85a2c', varName: '--ember' },
+        { name: 'Lake',   hex: '#3d6b87', varName: '--lake' },
+        { name: 'Sun',    hex: '#ecb83a', varName: '--sun', fg: 'var(--ink)' },
+        { name: 'Berry',  hex: '#8a3a4a', varName: '--berry' },
+      ];
+      const support = [
+        { name: 'Pine',   hex: '#1a2d23', varName: '--pine' },
+        { name: 'Moss',   hex: '#6b8f5a', varName: '--moss' },
+        { name: 'Clay',   hex: '#e08456', varName: '--clay' },
+      ];
+      const neutrals = [
+        { name: 'Ink',     hex: '#1a1d20', varName: '--ink' },
+        { name: 'Char',    hex: '#3a3530', varName: '--char' },
+        { name: 'Slate',   hex: '#6b6660', varName: '--slate' },
+        { name: 'Mist',    hex: '#c9c0ad', varName: '--mist', fg: 'var(--ink)' },
+        { name: 'Kraft',   hex: '#d9c79b', varName: '--kraft', fg: 'var(--ink)' },
+        { name: 'Canvas',  hex: '#f1e6cf', varName: '--canvas', fg: 'var(--ink)' },
+        { name: 'Birch',   hex: '#f8efd9', varName: '--birch', fg: 'var(--ink)' },
+        { name: 'White',   hex: '#fdfaf2', varName: '--white', fg: 'var(--ink)' },
+      ];
+      return (
+        <section id="color" className="section" data-screen-label="03 Color">
+          <div className="wrap">
+            <div className="section-head">
+              <span className="section-num">02 / Color</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Five colors you can stitch.</h2>
+              <p className="section-sub">
+                Painted on canvas duck and weathered by a season at altitude. The core five carry
+                identity; support and neutrals do the work.
+              </p>
+            </div>
+
+            <div className="eyebrow" style={{ marginBottom: 16 }}>Core — identity carriers</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 'var(--s-7)' }}>
+              {core.map(c => <Swatch key={c.name} {...c} />)}
+            </div>
+
+            <div className="eyebrow" style={{ marginBottom: 16 }}>Support — when core isn't enough</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 'var(--s-7)' }}>
+              {support.map(c => <Swatch key={c.name} {...c} />)}
+            </div>
+
+            <div className="eyebrow" style={{ marginBottom: 16 }}>Neutrals — paper, ink, stitching</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+              {neutrals.map(c => <Swatch key={c.name} {...c} />)}
+            </div>
+
+            <div style={{ marginTop: 'var(--s-8)' }}>
+              <div className="eyebrow" style={{ marginBottom: 16 }}>Approved Pairings</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+                {[
+                  ['var(--canvas)', 'var(--ink)',    'Default surface'],
+                  ['var(--forest)', 'var(--sun)',    'Hero / posters'],
+                  ['var(--ember)',  'var(--canvas)', 'Calls to action'],
+                  ['var(--ink)',    'var(--ember)',  'Editorial accent'],
+                ].map(([bg, fg, label], i) => (
+                  <div key={i} style={{ background: bg, color: fg, padding: 20, borderRadius: 'var(--r-3)', border: '1px solid var(--line)', minHeight: 120, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div style={{ fontFamily: 'var(--f-display)', fontSize: 28, lineHeight: .95 }}>Aa Bb</div>
+                    <div className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', opacity: .8 }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function TypeSection() {
+      const scale = [
+        ['10', 120, 'Display 10', 'AI Agent', 'var(--f-display)'],
+        ['9',  86, 'Display 9', 'Campfire', 'var(--f-display)'],
+        ['8',  62, 'Title 8', 'Roll Call', 'var(--f-display)'],
+        ['7',  46, 'Title 7', 'Patches & Pennants', 'var(--f-serif)'],
+        ['6',  34, 'Subtitle 6', 'Counselors & cubs alike.', 'var(--f-serif)'],
+        ['5',  26, 'Body XL — read this around a fire.', 'var(--f-serif)'],
+        ['4',  20, 'Body L — the workhorse for paragraphs.', 'var(--f-serif)'],
+        ['3',  16, 'Body M — UI default.', 'var(--f-sans)'],
+        ['2',  14, 'Body S — captions, helper text.', 'var(--f-sans)'],
+        ['1',  12, 'Tag — UPPERCASE MONO TAGS', 'var(--f-mono)'],
+      ];
+      return (
+        <section id="type" className="section" data-screen-label="04 Type">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">03 / Typography</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Three voices around the fire.</h2>
+              <p className="section-sub">A chunky display for signage and patches. An editorial serif for stories. A geometric sans + mono for the technical reality.</p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 'var(--s-7)' }}>
+              {[
+                { stack: 'var(--f-display)', name: 'Alfa Slab One',  role: 'Display', sample: 'CAMP', meta: 'Headlines, patches, pennants, name tags' },
+                { stack: 'var(--f-serif)',   name: 'Newsreader',     role: 'Editorial', sample: 'Field notes from session three.', meta: 'Long-form, quotes, narrative' },
+                { stack: 'var(--f-sans)',    name: 'Space Grotesk',  role: 'UI', sample: 'Sign me up.', meta: 'Buttons, body, captions' },
+              ].map(s => (
+                <div key={s.name} style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
+                  <div className="eyebrow">{s.role}</div>
+                  <div style={{ fontFamily: s.stack, fontSize: s.role === 'Display' ? 64 : s.role === 'Editorial' ? 32 : 38, lineHeight: 1, color: 'var(--ink)' }}>{s.sample}</div>
+                  <div>
+                    <div style={{ fontFamily: 'var(--f-display)', fontSize: 16, letterSpacing: '.04em' }}>{s.name}</div>
+                    <div className="mono" style={{ fontSize: 10, color: 'var(--slate)', marginTop: 4 }}>{s.meta}</div>
+                  </div>
+                </div>
+              ))}
+              <div style={{ background: 'var(--ink)', color: 'var(--canvas)', borderRadius: 'var(--r-3)', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220, gridColumn: 'span 3' }}>
+                <div className="eyebrow" style={{ color: 'var(--sun)' }}>Mono — Technical</div>
+                <pre style={{ margin: '12px 0', fontFamily: 'var(--f-mono)', fontSize: 14, color: 'var(--canvas)', whiteSpace: 'pre-wrap' }}>
+{`> agent.deploy("ECHO") --troop pine
+[ok]    rank=eagle patches=[plan,tool,eval]
+[ok]    ready in 412ms`}
+                </pre>
+                <div className="mono" style={{ fontSize: 11, letterSpacing: '.12em', color: 'var(--canvas)', opacity: .7 }}>JetBrains Mono · 14/20</div>
+              </div>
+            </div>
+
+            <div style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', overflow: 'hidden' }}>
+              {scale.map(([k, px, , sample, font], i) => (
+                <div key={k} style={{
+                  display: 'grid', gridTemplateColumns: '90px 80px 1fr',
+                  alignItems: 'center', padding: '14px 20px',
+                  borderTop: i ? '1px dashed var(--ink)' : 'none', gap: 16,
+                }}>
+                  <div className="mono" style={{ fontSize: 11, color: 'var(--ember)', letterSpacing: '.12em' }}>--t-{k}</div>
+                  <div className="mono" style={{ fontSize: 11, color: 'var(--slate)' }}>{px}px</div>
+                  <div style={{ fontFamily: font, fontSize: Math.min(px, 56), lineHeight: 1.1, letterSpacing: font === 'var(--f-display)' ? '.01em' : '-.005em' }}>{sample}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function TokensSection() {
+      return (
+        <section id="tokens" className="section" data-screen-label="05 Tokens">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">04 / Spacing · Radii · Shadow</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Measured in tent-poles.</h2>
+              <p className="section-sub">A 4-pixel base unit. Five radii from a stitched corner to a perfect circle. Three elevations — paper, card, popped.</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', gap: 14 }}>
+              <div style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 22 }}>
+                <div className="eyebrow" style={{ marginBottom: 14 }}>Spacing — 4px base</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {[[1,4],[2,8],[3,12],[4,16],[5,24],[6,32],[7,48],[8,64],[9,96]].map(([k, v]) => (
+                    <div key={k} style={{ display: 'grid', gridTemplateColumns: '60px 60px 1fr', alignItems: 'center', gap: 12 }}>
+                      <span className="mono" style={{ fontSize: 11, color: 'var(--ember)' }}>--s-{k}</span>
+                      <span className="mono" style={{ fontSize: 11, color: 'var(--slate)' }}>{v}px</span>
+                      <span style={{ height: 10, width: v, background: 'var(--forest)', borderRadius: 2 }}/>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 22 }}>
+                <div className="eyebrow" style={{ marginBottom: 14 }}>Radii</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                  {[['1',2],['2',4],['3',8],['4',14],['5',22],['pill',999]].map(([k, v]) => (
+                    <div key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                      <div style={{ width: 76, height: 76, background: 'var(--ember)', borderRadius: v === 999 ? '50%' : v }}/>
+                      <span className="mono" style={{ fontSize: 10, color: 'var(--ember)' }}>--r-{k}</span>
+                      <span className="mono" style={{ fontSize: 10, color: 'var(--slate)' }}>{v === 999 ? '999' : v}px</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 22 }}>
+                <div className="eyebrow" style={{ marginBottom: 14 }}>Elevation</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {[
+                    ['Paper', 'var(--sh-paper)'],
+                    ['Card',  'var(--sh-card)'],
+                    ['Pop',   'var(--sh-pop)'],
+                  ].map(([k, v]) => (
+                    <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                      <div style={{ width: 90, height: 60, background: 'var(--canvas)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', boxShadow: v }}/>
+                      <div>
+                        <div style={{ fontFamily: 'var(--f-display)', fontSize: 16 }}>{k}</div>
+                        <div className="mono" style={{ fontSize: 10, color: 'var(--slate)' }}>--sh-{k.toLowerCase()}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    window.AAC_SECTIONS_A = { HeroSection, BrandSection, ColorSection, TypeSection, TokensSection };
+  </script>
+
+  <!-- ═════════════════════════════════════════════════════════
+       SECTIONS B — Components, Patches, Roster, Voice,
+                    Applications, Footer
+       ═════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const { TROOPS: TROOPS_B, ROSTER: ROSTER_B, PATCHES: PATCHES_B, ACTIVITIES: ACTIVITIES_B } = window.AAC_DATA;
+
+    function ComponentsSection() {
+      return (
+        <section id="components" className="section" data-screen-label="06 Components">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">05 / Components</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">The kit, laid out on the bunk.</h2>
+              <p className="section-sub">Buttons, chips, name tags, pennants, stamps. Drop one in, it knows what to do.</p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>Buttons — five jobs</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                  {[
+                    ['Primary',   'primary',   'flag'],
+                    ['Secondary', 'secondary', 'map'],
+                    ['Accent',    'accent',    'fire'],
+                    ['Pill',      'pill',      'compass'],
+                    ['Ghost',     'ghost',     'spark'],
+                  ].map(([label, variant, icon]) => (
+                    <div key={variant} style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr', alignItems: 'center', gap: 16 }}>
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--slate)', letterSpacing: '.12em', textTransform: 'uppercase' }}>{label}</div>
+                      <Button variant={variant} size="sm" icon={icon}>Sign up</Button>
+                      <Button variant={variant} size="md" icon={icon}>Sign up</Button>
+                      <Button variant={variant} size="lg" icon={icon}>Sign up</Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>Chips</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 22 }}>
+                  <Chip color="var(--forest)">Planner</Chip>
+                  <Chip color="var(--ember)">Tool Use</Chip>
+                  <Chip color="var(--lake)">Retrieval</Chip>
+                  <Chip color="var(--berry)">Memory</Chip>
+                  <Chip color="var(--char)">Eval</Chip>
+                </div>
+                <div className="eyebrow" style={{ marginBottom: 12 }}>Filled</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <Chip color="var(--forest)" filled>Pine</Chip>
+                  <Chip color="var(--ember)"  filled>Ember</Chip>
+                  <Chip color="var(--lake)"   filled>Lake</Chip>
+                  <Chip color="var(--berry)"  filled>Berry</Chip>
+                </div>
+                <div className="dashed-rule" style={{ margin: '22px 0' }} />
+                <div className="eyebrow" style={{ marginBottom: 12 }}>Stamps</div>
+                <div style={{ display: 'flex', gap: 18, alignItems: 'center', minHeight: 140 }}>
+                  <Stamp color="var(--berry)" size={100} rotate={-10}>APPROVED</Stamp>
+                  <Stamp color="var(--forest)" size={100} rotate={6} sub="SESSION 2026">CHECKED</Stamp>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>Name Tags</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                  <NameTag name="ECHO"  subline="Chat Counselor"      color="var(--forest)" />
+                  <NameTag name="NOVA"  subline="Trail Guide"          color="var(--lake)" />
+                  <NameTag name="JUNI"  subline="First-Year Camper"    color="var(--sun)" />
+                </div>
+              </div>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>Pennants — Four Troops</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+                  <Pennant color="var(--forest)" size={260} tail="right">Pine</Pennant>
+                  <Pennant color="var(--ember)"  size={260} tail="right">Ember</Pennant>
+                  <Pennant color="var(--lake)"   size={260} tail="right">Lake</Pennant>
+                  <Pennant color="var(--sun)"    size={260} tail="right" textColor="var(--ink)">Sun</Pennant>
+                </div>
+              </div>
+            </div>
+
+            <div className="card" style={{ padding: 'var(--s-6)' }}>
+              <div className="eyebrow" style={{ marginBottom: 18 }}>Agent Cards</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
+                {[ROSTER_B[0], ROSTER_B[2], ROSTER_B[7], ROSTER_B[10]].map(c => (
+                  <AgentCard key={c.id} camper={c} />
+                ))}
+              </div>
+              <div style={{ marginTop: 18, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+                {ROSTER_B.slice(11, 14).map(c => <AgentCard key={c.id} camper={c} variant="compact" />)}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function PatchesSection() {
+      return (
+        <section id="patches" className="section" data-screen-label="07 Patches">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">06 / Patches</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Twelve patches. One sash.</h2>
+              <p className="section-sub">
+                Every patch maps to a capability we actually evaluate. A camper earns one by
+                passing the suite — never by self-report.
+              </p>
+            </div>
+
+            <div style={{
+              background: 'var(--white)', border: '1.5px solid var(--ink)', borderRadius: 'var(--r-3)',
+              padding: 'var(--s-7)', position: 'relative',
+            }}>
+              <div style={{
+                position: 'absolute', top: -16, left: 24, right: 24, height: 32,
+                background: 'var(--ember)', color: 'var(--canvas)',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '0 16px', borderRadius: 'var(--r-2)', boxShadow: 'var(--sh-patch)',
+                fontFamily: 'var(--f-display)', fontSize: 12, letterSpacing: '.18em',
+              }}>
+                <span>★ MERIT BOARD ★</span>
+                <span className="mono" style={{ fontSize: 10 }}>12 / 12 ON DISPLAY</span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 22, marginTop: 18 }}>
+                {PATCHES_B.map(p => (
+                  <div key={p.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+                    <Patch glyph={p.glyph} color={p.color} label={p.label} size="md" />
+                    <div className="serif" style={{ fontSize: 12, fontStyle: 'italic', color: 'var(--slate)', maxWidth: 16 * 11, lineHeight: 1.35 }}>
+                      {p.desc}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 14, marginTop: 14 }}>
+              <div style={{
+                background: 'var(--ember)',
+                borderRadius: 'var(--r-3)', padding: '38px 28px',
+                position: 'relative', overflow: 'hidden',
+                backgroundImage: 'repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 8px)',
+              }}>
+                <div className="eyebrow" style={{ color: 'var(--canvas)', marginBottom: 18, opacity: .9 }}>The Sash — ECHO, Eagle rank</div>
+                <div style={{
+                  background: 'rgba(0,0,0,.15)', borderRadius: 6, padding: '24px 20px',
+                  display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap',
+                  border: '1px dashed rgba(255,255,255,.35)',
+                }}>
+                  {['plan','tool','eval','retr','safe','stream'].map(id => {
+                    const p = PATCHES_B.find(p => p.id === id);
+                    return <Patch key={id} glyph={p.glyph} color={p.color} label="" size="sm" />;
+                  })}
+                  {['memo','vision'].map(id => {
+                    const p = PATCHES_B.find(p => p.id === id);
+                    return <Patch key={id} glyph={p.glyph} color={p.color} label="" size="sm" earned={false} />;
+                  })}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, color: 'var(--canvas)', fontFamily: 'var(--f-mono)', fontSize: 11, letterSpacing: '.14em' }}>
+                  <span>6 EARNED</span><span>2 IN PROGRESS</span><span>4 LOCKED</span>
+                </div>
+              </div>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ marginBottom: 18 }}>Sizes</div>
+                <div style={{ display: 'flex', gap: 20, alignItems: 'flex-end', justifyContent: 'space-around' }}>
+                  <Patch glyph="wrench" color="ember"  label="SM 64" size="sm" />
+                  <Patch glyph="wrench" color="ember"  label="MD 110" size="md" />
+                  <Patch glyph="wrench" color="ember"  label="LG 160" size="lg" />
+                </div>
+                <div className="dashed-rule" style={{ margin: '22px 0' }} />
+                <div className="eyebrow" style={{ marginBottom: 12 }}>States</div>
+                <div style={{ display: 'flex', gap: 16, justifyContent: 'space-around', alignItems: 'flex-end' }}>
+                  <Patch glyph="shield" color="forest" label="Earned" />
+                  <Patch glyph="shield" color="forest" label="Locked" earned={false} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function RosterSection() {
+      const [filter, setFilter] = React.useState('all');
+      const filtered = filter === 'all' ? ROSTER_B : ROSTER_B.filter(c => c.troop === filter);
+      return (
+        <section id="roster" className="section" data-screen-label="08 Roster">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">07 / Roster</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Twenty-five campers. <br/>One common fire.</h2>
+              <p className="section-sub">Roster card is the centerpiece of the system. Every camper gets a portrait, a troop tag, a rank, and an enrollment year.</p>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, marginBottom: 22, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="mono" style={{ fontSize: 11, letterSpacing: '.14em', color: 'var(--slate)', textTransform: 'uppercase', marginRight: 8 }}>Filter:</span>
+              {[{ key: 'all', label: 'All troops', color: 'var(--ink)' }, ...TROOPS_B.map(t => ({ key: t.key, label: t.name, color: t.color }))].map(t => (
+                <button key={t.key} onClick={() => setFilter(t.key)} style={{
+                  padding: '6px 14px', borderRadius: 'var(--r-pill)',
+                  border: `1.5px solid ${t.color}`,
+                  background: filter === t.key ? t.color : 'transparent',
+                  color: filter === t.key ? 'var(--canvas)' : t.color,
+                  fontFamily: 'var(--f-mono)', fontSize: 11, letterSpacing: '.12em',
+                  textTransform: 'uppercase', cursor: 'pointer', fontWeight: 600,
+                }}>{t.label}</button>
+              ))}
+              <span className="mono" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--slate)', letterSpacing: '.14em' }}>
+                {filtered.length.toString().padStart(2,'0')} / {ROSTER_B.length} CAMPERS
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14 }}>
+              {filtered.map(c => <AgentCard key={c.id} camper={c} />)}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function VoiceSection() {
+      const pairs = [
+        { do: "Trail Guide passed the 50-prompt retrieval eval.", dont: "Trail Guide is now SUPERCHARGED and ready to BLOW YOUR MIND!" },
+        { do: "Token rations at 07:15. Mess tent. No exceptions.",  dont: "We're so excited to invite you to an amazing breakfast experience." },
+        { do: "Knot tied. Memory survives one full session refresh.", dont: "Memory works like magic — set it and forget it." },
+      ];
+      return (
+        <section id="voice" className="section" data-screen-label="09 Voice">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">08 / Voice & Tone</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Earnest. Specific. <br/>A little dusty.</h2>
+              <p className="section-sub">We write like a counselor who's been doing this for ten summers. Plain English, precise numbers, no exclamation marks unless someone's on fire.</p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 'var(--s-7)' }}>
+              {[
+                ['Specific', 'Numbers beat adjectives. "Cut tokens 60%" beats "blazingly fast."'],
+                ['Calm',     'No hype, no urgency theatre. The work is the work.'],
+                ['Warm',     'A camp is a place where people get better. Sound like one.'],
+                ['Honest',   'Say what failed. Show the eval. Move on.'],
+              ].map(([k, v]) => (
+                <div key={k} style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: 'var(--r-3)', padding: 'var(--s-6)' }}>
+                  <div style={{ fontFamily: 'var(--f-display)', fontSize: 28, color: 'var(--ember)', marginBottom: 8 }}>{k}.</div>
+                  <div className="serif" style={{ fontSize: 15, color: 'var(--char)', lineHeight: 1.4 }}>{v}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="card" style={{ padding: 'var(--s-6)' }}>
+                <div className="eyebrow" style={{ color: 'var(--forest)', marginBottom: 14 }}>★ Like this</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {pairs.map((p, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                      <div style={{ fontFamily: 'var(--f-display)', fontSize: 22, color: 'var(--forest)', minWidth: 22 }}>✓</div>
+                      <div className="serif" style={{ fontSize: 18, lineHeight: 1.35 }}>"{p.do}"</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="card" style={{ padding: 'var(--s-6)', background: 'var(--birch)' }}>
+                <div className="eyebrow" style={{ color: 'var(--berry)', marginBottom: 14 }}>★ Not like this</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {pairs.map((p, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                      <div style={{ fontFamily: 'var(--f-display)', fontSize: 22, color: 'var(--berry)', minWidth: 22 }}>✗</div>
+                      <div className="serif" style={{ fontSize: 18, lineHeight: 1.35, color: 'var(--slate)', textDecoration: 'line-through', textDecorationColor: 'rgba(138,58,74,.3)' }}>"{p.dont}"</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function RecruitmentPoster() {
+      return (
+        <div style={{
+          background: 'var(--forest)', color: 'var(--canvas)',
+          borderRadius: 'var(--r-3)', padding: '38px 30px 26px',
+          position: 'relative', overflow: 'hidden', minHeight: 580,
+          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+          backgroundImage:
+            'radial-gradient(ellipse at 50% 100%, rgba(236,184,58,.20), transparent 60%),' +
+            'radial-gradient(circle at 50% 28%, rgba(0,0,0,.18), transparent 65%)',
+          boxShadow: 'var(--sh-card)',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="mono" style={{ fontSize: 10, letterSpacing: '.18em', opacity: .8 }}>EST · 2026 · NO. 14</div>
+            <Roundel size={70} primary="var(--canvas)" accent="var(--sun)" bg="var(--forest)" />
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <div className="eyebrow" style={{ color: 'var(--sun)', marginBottom: 14 }}>Now Enrolling — Summer Session</div>
+            <div style={{ fontFamily: 'var(--f-display)', fontSize: 76, lineHeight: .88, letterSpacing: '-.01em' }}>
+              AI AGENT<br/><span style={{ color: 'var(--sun)' }}>CAMP.</span>
+            </div>
+            <div className="serif" style={{ fontStyle: 'italic', fontSize: 18, opacity: .9, marginTop: 18, lineHeight: 1.35 }}>
+              Twelve patches. Twenty-five bunks.<br/>One eval that tells the truth.
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed rgba(241,230,207,.4)', paddingTop: 14, fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.16em' }}>
+              <span>JUN 02 — AUG 18</span>
+              <span>OLD-INDEX LAKE</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
+              <Stamp color="var(--sun)" size={96} rotate={-8} sub="2026">ENROLL</Stamp>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Lanyard() {
+      const camper = ROSTER_B[2];
+      const padded = String(camper.id).padStart(2, '0');
+      return (
+        <div style={{ position: 'relative', minHeight: 580, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{
+            width: 220, height: 60,
+            background: 'repeating-linear-gradient(135deg, var(--lake) 0 6px, var(--pine) 6px 12px)',
+            clipPath: 'polygon(0 0, 100% 0, 70% 100%, 30% 100%)',
+            position: 'relative',
+          }}>
+            <div style={{ position: 'absolute', bottom: -8, left: '50%', transform: 'translateX(-50%)', width: 36, height: 36, borderRadius: '50%', background: 'var(--ink)', border: '4px solid var(--mist)' }} />
+          </div>
+          <div style={{
+            width: 260, marginTop: 24, background: 'var(--white)',
+            border: '1.5px solid var(--ink)', borderRadius: 'var(--r-4)',
+            boxShadow: 'var(--sh-card)', overflow: 'hidden',
+          }}>
+            <div style={{
+              background: 'var(--lake)', color: 'var(--canvas)', padding: '10px 14px',
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase',
+            }}>
+              <span>LAKE TROOP</span><span>BUNK 07</span>
+            </div>
+            <div style={{ padding: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, borderBottom: '1px dashed var(--ink)' }}>
+              <img src={`assets/agents/agent-${padded}.png`} alt={camper.name}
+                   style={{ width: 130, height: 130, borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--ink)' }}/>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontFamily: 'var(--f-display)', fontSize: 32, lineHeight: 1 }}>{camper.name}</div>
+                <div className="serif" style={{ fontStyle: 'italic', color: 'var(--slate)', marginTop: 2 }}>{camper.role}</div>
+              </div>
+            </div>
+            <div style={{ padding: '12px 14px', display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.14em', color: 'var(--char)' }}>
+              <span>RANK · {camper.rank.toUpperCase()}</span>
+              <span>AAC-{padded}-{camper.since}</span>
+            </div>
+          </div>
+          <div style={{ marginTop: 20, display: 'flex', gap: 10 }}>
+            <Patch glyph="compass" color="lake"  label="" size="sm"/>
+            <Patch glyph="wave"    color="lake"  label="" size="sm"/>
+            <Patch glyph="map"     color="forest" label="" size="sm"/>
+          </div>
+        </div>
+      );
+    }
+
+    function ScheduleCard() {
+      return (
+        <div style={{
+          background: 'var(--white)', border: '1.5px solid var(--ink)',
+          borderRadius: 'var(--r-3)', padding: 24, minHeight: 580,
+          boxShadow: 'var(--sh-card)', display: 'flex', flexDirection: 'column',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 }}>
+            <div>
+              <div className="eyebrow">Day 14 — Tuesday</div>
+              <div style={{ fontFamily: 'var(--f-display)', fontSize: 40, lineHeight: 1, marginTop: 6 }}>The Day.</div>
+            </div>
+            <Stamp color="var(--ember)" size={66} rotate={8} sub="LODGE">PINNED</Stamp>
+          </div>
+          <div className="dashed-rule" />
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 8 }}>
+            {ACTIVITIES_B.map((a, i) => (
+              <div key={i} style={{
+                display: 'grid', gridTemplateColumns: '52px 1fr auto',
+                alignItems: 'center', gap: 10, padding: '8px 0',
+                borderBottom: i < ACTIVITIES_B.length - 1 ? '1px dashed var(--mist)' : 'none',
+              }}>
+                <div className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--ember)' }}>{a.time}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <Glyph name={a.icon} size={14} stroke="var(--char)" />
+                  <span style={{ fontFamily: 'var(--f-sans)', fontSize: 13, color: 'var(--ink)' }}>{a.name}</span>
+                </div>
+                <span className="mono" style={{ fontSize: 9, color: 'var(--slate)', letterSpacing: '.1em', textTransform: 'uppercase' }}>{a.place}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.14em', color: 'var(--slate)' }}>
+            <span>POSTED 06:00</span>
+            <span>★ ALL TROOPS</span>
+          </div>
+        </div>
+      );
+    }
+
+    function ApplicationsSection() {
+      return (
+        <section id="apps" className="section" data-screen-label="10 In the Wild">
+          <div className="wrap">
+            <div className="section-head"><span className="section-num">09 / In the Wild</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--s-7)', alignItems: 'end', marginBottom: 'var(--s-7)' }}>
+              <h2 className="section-title">Off the bunk, onto the field.</h2>
+              <p className="section-sub">The system, applied. A recruitment poster. A camper's lanyard. The day's schedule pinned to the lodge.</p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 14 }}>
+              <RecruitmentPoster />
+              <Lanyard />
+              <ScheduleCard />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function FooterSection() {
+      return (
+        <footer style={{ borderTop: '1.5px solid var(--ink)', paddingTop: 'var(--s-7)', paddingBottom: 'var(--s-8)', marginTop: 'var(--s-8)' }}>
+          <div className="wrap">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--s-7)', alignItems: 'start' }}>
+              <div>
+                <Wordmark stacked={false} />
+                <p className="serif" style={{ fontStyle: 'italic', color: 'var(--slate)', marginTop: 14, maxWidth: '32ch' }}>
+                  The brand & identity field guide. v1.0 — Issue 01, Summer 2026.
+                </p>
+              </div>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 12 }}>Contents</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 24px', fontFamily: 'var(--f-mono)', fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--char)' }}>
+                  {['Brand','Color','Type','Tokens','Components','Patches','Roster','Voice','In the Wild'].map(s => (
+                    <a key={s} href={`#${s.toLowerCase().replace(/\s+/g,'')}`} style={{ color: 'inherit', textDecoration: 'none', padding: '2px 0' }}>{s}</a>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', gap: 12 }}>
+                <Roundel size={110} />
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                  <Stamp size={70} rotate={-4} color="var(--berry)" sub="v1.0">FILED</Stamp>
+                  <span className="mono" style={{ fontSize: 10, letterSpacing: '.18em', color: 'var(--slate)' }}>★ ALL TROOPS WELCOME</span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{
+              marginTop: 'var(--s-7)', borderTop: '1px dashed var(--ink)', paddingTop: 14,
+              display: 'flex', justifyContent: 'space-between',
+              fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '.16em', color: 'var(--slate)', textTransform: 'uppercase',
+            }}>
+              <span>© AI Agent Camp 2026 — Old-Index Lake</span>
+              <span>Set in Alfa Slab · Newsreader · Space Grotesk · JetBrains Mono</span>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    window.AAC_SECTIONS_B = { ComponentsSection, PatchesSection, RosterSection, VoiceSection, ApplicationsSection, FooterSection };
+  </script>
+
+  <!-- ═════════════════════════════════════════════════════════
+       APP — mount with default tweak values applied to CSS vars
+       ═════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = {
+      accent: '#c85a2c',
+      paper: '#f1e6cf',
+      ink: '#1a1d20',
+      displayFont: 'Alfa Slab One',
+      showPaperTexture: true,
+    };
+
+    const FONT_OPTIONS = [
+      { name: 'Alfa Slab One',           css: "'Alfa Slab One', Georgia, serif" },
+      { name: 'Bungee',                  css: "'Bungee', system-ui, sans-serif" },
+      { name: 'Rye',                     css: "'Rye', Georgia, serif" },
+      { name: 'Big Shoulders Stencil',   css: "'Big Shoulders Stencil Display', sans-serif" },
+    ];
+
+    const { HeroSection, BrandSection, ColorSection, TypeSection, TokensSection } = window.AAC_SECTIONS_A;
+    const { ComponentsSection, PatchesSection, RosterSection, VoiceSection, ApplicationsSection, FooterSection } = window.AAC_SECTIONS_B;
+
+    function App() {
+      const t = TWEAK_DEFAULTS;
+
+      React.useEffect(() => {
+        const r = document.documentElement.style;
+        r.setProperty('--ember', t.accent);
+        r.setProperty('--canvas', t.paper);
+        r.setProperty('--bg', t.paper);
+        r.setProperty('--ink', t.ink);
+        r.setProperty('--fg', t.ink);
+        const swap = FONT_OPTIONS.find(f => f.name === t.displayFont);
+        if (swap) r.setProperty('--f-display', swap.css);
+        document.querySelectorAll('.paper').forEach(el => {
+          el.style.background = t.showPaperTexture ? '' : t.paper;
+        });
+      }, []);
+
+      return (
+        <React.Fragment>
+          <HeroSection />
+          <BrandSection />
+          <ColorSection />
+          <TypeSection />
+          <TokensSection />
+          <ComponentsSection />
+          <PatchesSection />
+          <RosterSection />
+          <VoiceSection />
+          <ApplicationsSection />
+          <FooterSection />
+        </React.Fragment>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+  </script>
+</body>
+</html>

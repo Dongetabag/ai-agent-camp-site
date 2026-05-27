@@ -1,0 +1,2036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent Camp — Now Enrolling</title>
+  <meta name="description" content="A real summer camp for people learning to work with AI agents. Eight weeks at Old-Index Lake. Twelve patches to earn.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+  <style>
+    /* ── Design tokens (mirrors index.html / styles.css) ── */
+    :root {
+      --forest:#2c4a39; --pine:#1a2d23; --moss:#6b8f5a;
+      --ember:#c85a2c; --clay:#e08456; --sun:#ecb83a;
+      --lake:#3d6b87; --berry:#8a3a4a;
+      --canvas:#f1e6cf; --birch:#f8efd9; --kraft:#d9c79b;
+      --ink:#1a1d20; --char:#3a3530; --slate:#6b6660;
+      --mist:#c9c0ad; --white:#fdfaf2;
+      --bg:var(--canvas); --fg:var(--ink);
+      --line:rgba(26,29,32,.14); --line-strong:rgba(26,29,32,.32);
+
+      --f-display:'Alfa Slab One','Georgia',serif;
+      --f-serif:'Newsreader','Georgia',serif;
+      --f-sans:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+      --f-mono:'JetBrains Mono',ui-monospace,monospace;
+
+      --t-1:12px; --t-2:14px; --t-3:16px; --t-4:20px;
+      --t-5:26px; --t-6:34px; --t-7:46px; --t-8:62px;
+      --t-9:86px; --t-10:120px;
+
+      --s-0:0; --s-1:4px; --s-2:8px; --s-3:12px;
+      --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
+      --s-8:64px; --s-9:96px; --s-10:128px;
+
+      --r-1:2px; --r-2:4px; --r-3:8px; --r-4:14px; --r-5:22px; --r-pill:999px;
+
+      --sh-paper:0 1px 0 rgba(26,29,32,.08),0 8px 24px -10px rgba(26,29,32,.18);
+      --sh-card:0 2px 0 rgba(26,29,32,.06),0 14px 30px -14px rgba(26,29,32,.25);
+      --sh-patch:0 2px 0 rgba(0,0,0,.12),0 6px 18px -6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+      --sh-pop:0 24px 60px -20px rgba(26,29,32,.5);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:#ece6d4}
+    body{
+      color:var(--fg); font-family:var(--f-sans);
+      font-size:16px; line-height:1.5;
+      text-rendering:optimizeLegibility;
+      -webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3,h4{margin:0;font-weight:400}
+    .serif{font-family:var(--f-serif)}
+    .sans{font-family:var(--f-sans)}
+    .mono{font-family:var(--f-mono)}
+    .eyebrow{
+      font-family:var(--f-mono); font-size:var(--t-1);
+      letter-spacing:.14em; text-transform:uppercase;
+      color:var(--ember); font-weight:500;
+    }
+
+    /* landing page artboard */
+    .lp-page{position:relative; isolation:isolate}
+    .lp-page::before{
+      content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        radial-gradient(circle at 0 0,rgba(26,29,32,.03) 1px,transparent 1px),
+        radial-gradient(circle at 3px 3px,rgba(26,29,32,.025) 1px,transparent 1px);
+      background-size:6px 6px,6px 6px;
+      opacity:.5; mix-blend-mode:multiply;
+    }
+    .lp-page > *{position:relative; z-index:1}
+    ::selection{background:var(--sun); color:var(--ink)}
+
+    /* hero toggle pill */
+    .hero-toggle{
+      position:fixed; top:14px; right:14px; z-index:50;
+      display:flex; background:var(--ink); border-radius:var(--r-pill);
+      padding:3px; box-shadow:var(--sh-pop);
+      font-family:var(--f-mono); font-size:10px;
+      letter-spacing:.14em; text-transform:uppercase;
+    }
+    .hero-toggle button{
+      appearance:none; border:0; background:transparent;
+      color:var(--canvas); padding:6px 14px; cursor:pointer;
+      border-radius:var(--r-pill); font:inherit; opacity:.6;
+    }
+    .hero-toggle button[data-on="1"]{background:var(--ember); opacity:1}
+
+    /* ───────────────────────────────────────────────────────────
+       MOBILE — ≤760px overrides for the inline-style React layout
+       ─────────────────────────────────────────────────────────── */
+    @media (max-width: 760px) {
+      /* Flatten every multi-column grid the React tree produced */
+      .lp-page [style*="grid-template-columns"]{
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      /* Keep the poster-hero roster wall as a tight 3-col mosaic */
+      .lp-page section#hero [style*="grid-template-columns: repeat(5"][style*="gap: 4px"]{
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 3px !important;
+      }
+      /* Keep the curriculum weekly-bar (8 cols) as a 2-up scroll grid */
+      .lp-page section [style*="grid-template-columns: repeat(8"]{
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      /* Full roster grid: 2-col on phones */
+      .lp-page section#campers [style*="grid-template-columns: repeat(5"]{
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      /* Pin-a-patch wall: 2-col on phones */
+      .lp-page section#skills [style*="grid-template-columns: repeat(4"]{
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      /* Section padding */
+      .lp-page section{
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+      }
+      .lp-page section#sessions,
+      .lp-page section#bunkhouse,
+      .lp-page section#skills,
+      .lp-page section#counselors,
+      .lp-page section#campers,
+      .lp-page section#faq{
+        padding-top: 70px !important;
+        padding-bottom: 70px !important;
+      }
+      .lp-page footer{
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+      }
+
+      /* Headline scale */
+      .lp-page h2{ font-size: clamp(36px, 9.5vw, 60px) !important; }
+      .lp-page h3{ font-size: clamp(28px, 7vw, 40px) !important; }
+
+      /* Nav: collapse menu, keep logo + Enroll */
+      .lp-page nav{
+        padding: 12px 18px !important;
+        gap: 10px !important;
+        flex-wrap: wrap !important;
+      }
+      .lp-page nav > div:nth-child(2){ display: none !important; }
+      .lp-page nav > div:nth-child(3) > span{ display: none !important; }
+
+      /* HeroWordmark display lockup: shrink the giant clamp() */
+      .lp-page section#hero > div[style*="position: relative"][style*="text-align: center"] > div[style*="clamp"]{
+        font-size: clamp(56px, 17vw, 110px) !important;
+      }
+      /* HeroWordmark scenery row: shrink + allow horizontal scroll */
+      .lp-page section#hero > div[style*="position: relative"][style*="margin-top: 48px"] > div[style*="space-around"]{
+        padding: 0 12px !important;
+        gap: 4px !important;
+        overflow-x: auto;
+      }
+      .lp-page section#hero svg{ max-width: 100%; height: auto; }
+
+      /* HeroPoster: roster wall + copy panel stack instead of side-by-side */
+      .lp-page section#hero[style*="background"][style*="ink"] > div{
+        grid-template-columns: 1fr !important;
+        min-height: auto !important;
+      }
+      .lp-page section#hero[style*="background"][style*="ink"] > div > div:first-child{
+        border-right: none !important;
+        border-bottom: 1.5px solid var(--ember) !important;
+        padding: 28px 20px !important;
+      }
+      .lp-page section#hero[style*="background"][style*="ink"] > div > div:last-child{
+        padding: 40px 24px !important;
+      }
+      /* Hide the absolute-positioned stamps + roundel on tiny screens (cramped) */
+      .lp-page section#hero [style*="position: absolute"][style*="bottom: 36px"],
+      .lp-page section#hero [style*="position: absolute"][style*="top: 40px"][style*="right: 56px"]{
+        display: none !important;
+      }
+
+      /* Hero clamps on Mission, Bunkhouse, Curriculum, Coaching, Roster, FAQ */
+      .lp-page section[id] > div > div[style*="grid-template-columns"]{
+        margin-bottom: 36px !important;
+      }
+
+      /* Bunkhouse legend strip: collapse, hide tag rail */
+      .lp-page section#bunkhouse > div > div[style*="background"][style*="ink"][style*="margin-bottom: 28px"]{
+        padding: 12px 16px !important;
+      }
+      .lp-page section#bunkhouse > div > div[style*="background"][style*="ink"][style*="margin-bottom: 28px"] > span:last-child{
+        display: none !important;
+      }
+      /* Demo cards: enforce min-height for visibility */
+      .lp-page section#bunkhouse [style*="min-height: 440px"]{
+        min-height: 380px !important;
+      }
+
+      /* Curriculum/Coaching headline rows: stack */
+      .lp-page section#skills > div > div[style*="grid-template-columns"][style*="alignItems: flex-end"],
+      .lp-page section#counselors > div > div[style*="grid-template-columns"][style*="alignItems: flex-end"],
+      .lp-page section#bunkhouse > div > div[style*="grid-template-columns"][style*="alignItems: flex-end"],
+      .lp-page section#sessions > div > div[style*="grid-template-columns"][style*="alignItems: flex-end"],
+      .lp-page section#campers > div > div[style*="grid-template-columns"][style*="alignItems: end"]{
+        grid-template-columns: 1fr !important;
+        gap: 18px !important;
+      }
+
+      /* Roster filter bar: simplify */
+      .lp-page section#campers [style*="border: 1.5px solid"] [style*="width: 1px"]{
+        display: none !important;
+      }
+      .lp-page section#campers [style*="margin-left: auto"]{
+        margin-left: 0 !important;
+      }
+
+      /* Mission versus-table tiles */
+      .lp-page section#sessions [style*="min-height: 280px"]{ min-height: auto !important; }
+      .lp-page section#sessions [style*="position: absolute"][style*="bottom: 22px"][style*="right: 26px"]{ display: none !important; }
+
+      /* Pin-a-patch sash height */
+      .lp-page section#skills [style*="min-height: 520px"]{ min-height: auto !important; }
+      .lp-page section#skills [style*="min-height: 380px"]{ min-height: 280px !important; }
+
+      /* Final CTA padding + ticker */
+      .lp-page section[style*="background: var(--ink)"][style*="padding: 120px"]{
+        padding: 80px 20px !important;
+      }
+
+      /* FAQ accordion: tighter padding */
+      .lp-page section#faq button[style*="padding: 22px 26px"]{ padding: 18px 16px !important; }
+      .lp-page section#faq [style*="padding: 0px 26px 26px 76px"],
+      .lp-page section#faq [style*="padding: 0 26px 26px 76px"]{
+        padding: 0 16px 22px 16px !important;
+      }
+
+      /* Footer: smaller bottom strip */
+      .lp-page footer > div > div:last-child{
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
+
+      /* Hero toggle pill: shrink + bottom-pinned so it doesn't cover content */
+      .hero-toggle{
+        top: auto !important;
+        bottom: 14px !important;
+        right: 14px !important;
+        transform: scale(.88);
+        transform-origin: bottom right;
+      }
+    }
+
+    /* Very tight phones (≤380px) — single-col everywhere, even the special grids */
+    @media (max-width: 380px) {
+      .lp-page section#hero [style*="grid-template-columns: repeat(5"][style*="gap: 4px"]{
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      .lp-page section#campers [style*="grid-template-columns: repeat(5"],
+      .lp-page section#skills [style*="grid-template-columns: repeat(4"]{
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+
+  <!-- DATA -->
+  <script type="text/babel">
+    const TROOPS = [
+      { key:'pine',  name:'Pine Troop',  color:'var(--forest)', motto:'Plan the path.' },
+      { key:'ember', name:'Ember Troop', color:'var(--ember)',  motto:'Burn through it.' },
+      { key:'lake',  name:'Lake Troop',  color:'var(--lake)',   motto:'Stay in the flow.' },
+      { key:'sun',   name:'Sun Troop',   color:'var(--sun)',    motto:'Light the dark.' },
+    ];
+    const ROSTER = [
+      { id:1,  name:'ECHO',  role:'Chat Counselor',       troop:'pine',  rank:'Eagle',     since:'2024' },
+      { id:2,  name:'SAGE',  role:'Camp Elder',           troop:'pine',  rank:'Senior',    since:'2022' },
+      { id:3,  name:'NOVA',  role:'Trail Guide',          troop:'lake',  rank:'Pathfinder',since:'2024' },
+      { id:4,  name:'PIP',   role:'Quartermaster',        troop:'ember', rank:'Veteran',   since:'2023' },
+      { id:5,  name:'SPECS', role:'Lab Director',         troop:'pine',  rank:'Master',    since:'2022' },
+      { id:6,  name:'WISP',  role:'Prompt Whisperer',     troop:'lake',  rank:'Scout',     since:'2025' },
+      { id:7,  name:'LOOP',  role:'Recursion Camper',     troop:'ember', rank:'Eagle',     since:'2024' },
+      { id:8,  name:'GALE',  role:'Streaming Specialist', troop:'sun',   rank:'Eagle',     since:'2024' },
+      { id:9,  name:'BEAK',  role:'Web Scout',            troop:'lake',  rank:'Scout',     since:'2025' },
+      { id:10, name:'OTTO',  role:'Tool Mechanic',        troop:'ember', rank:'Veteran',   since:'2023' },
+      { id:11, name:'JUNI',  role:'First-Year Camper',    troop:'sun',   rank:'Cub',       since:'2026' },
+      { id:12, name:'BARK',  role:'Guardrails Ranger',    troop:'pine',  rank:'Senior',    since:'2023' },
+      { id:13, name:'HOWL',  role:'Crisis Counselor',     troop:'ember', rank:'Veteran',   since:'2023' },
+      { id:14, name:'MERIT', role:'Evals Auditor',        troop:'pine',  rank:'Master',    since:'2022' },
+      { id:15, name:'FOXY',  role:'Schema Trickster',     troop:'ember', rank:'Eagle',     since:'2024' },
+      { id:16, name:'PIXEL', role:'Vision Counselor',     troop:'sun',   rank:'Scout',     since:'2025' },
+      { id:17, name:'KNOX',  role:'Memory Keeper',        troop:'lake',  rank:'Veteran',   since:'2023' },
+      { id:18, name:'RUBY',  role:'Tool-Call Champ',      troop:'ember', rank:'Eagle',     since:'2024' },
+      { id:19, name:'TILDA', role:'Markdown Bard',        troop:'sun',   rank:'Eagle',     since:'2024' },
+      { id:20, name:'MILO',  role:'Sub-agent Wrangler',   troop:'pine',  rank:'Senior',    since:'2023' },
+      { id:21, name:'GUSTO', role:'Tone Coach',           troop:'ember', rank:'Veteran',   since:'2023' },
+      { id:22, name:'REMY',  role:'Retrieval Camper',     troop:'lake',  rank:'Scout',     since:'2025' },
+      { id:23, name:'OWEN',  role:'Latency Lifeguard',    troop:'pine',  rank:'Senior',    since:'2024' },
+      { id:24, name:'GRAY',  role:'Drift Watcher',        troop:'lake',  rank:'Master',    since:'2022' },
+      { id:25, name:'HAL',   role:'Eval Adversary',       troop:'ember', rank:'Master',    since:'2022' },
+    ];
+    const PATCHES = [
+      { id:'plan',   label:'Planner',       glyph:'map',     color:'forest', desc:'Decomposed 100 tasks into reliable sub-steps.' },
+      { id:'tool',   label:'Tool Use',      glyph:'wrench',  color:'ember',  desc:'Wired three external APIs without a crash.' },
+      { id:'retr',   label:'Retrieval',     glyph:'compass', color:'lake',   desc:'Indexed 10k docs and beat exact-match by 40%.' },
+      { id:'eval',   label:'Evals',         glyph:'badge',   color:'pine',   desc:'Wrote and shipped a 50-prompt eval suite.' },
+      { id:'memo',   label:'Memory',        glyph:'knot',    color:'berry',  desc:'Built a session memory that survived a refresh.' },
+      { id:'safe',   label:'Guardrails',    glyph:'shield',  color:'forest', desc:'Stopped a jailbreak 99 times out of 100.' },
+      { id:'orch',   label:'Orchestration', glyph:'compass', color:'sun',    desc:'Ran 4 sub-agents in parallel under budget.' },
+      { id:'stream', label:'Streaming',     glyph:'wave',    color:'lake',   desc:'Got first token under 200ms in production.' },
+      { id:'vision', label:'Vision',        glyph:'eye',     color:'ember',  desc:'Read a screenshot and clicked the right button.' },
+      { id:'cli',    label:'Terminal',      glyph:'prompt',  color:'pine',   desc:'Ran a clean shell session, no rm -rf incidents.' },
+      { id:'cost',   label:'Frugality',     glyph:'coin',    color:'sun',    desc:'Cut tokens 60% without losing quality.' },
+      { id:'voice',  label:'Voice',         glyph:'mic',     color:'berry',  desc:'Held a 20-turn voice convo without going off-rail.' },
+    ];
+    window.AAC_DATA = { TROOPS, ROSTER, PATCHES };
+  </script>
+
+  <!-- PRIMITIVES (glyphs, patch, roundel, button, agent card, stamp) -->
+  <script type="text/babel">
+    const Glyph = ({ name, size=28, stroke='currentColor', fill='none' }) => {
+      const props = { width:size, height:size, viewBox:'0 0 24 24', fill, stroke, strokeWidth:1.6, strokeLinecap:'round', strokeLinejoin:'round' };
+      const G = {
+        map:     <svg {...props}><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v16M15 6v16"/></svg>,
+        wrench:  <svg {...props}><path d="M14.5 3a5 5 0 015.5 6.3l2 2-3.2 3.2-2-2A5 5 0 0110.5 8L4 14.5 9.5 20 16 13.5"/></svg>,
+        compass: <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg>,
+        badge:   <svg {...props}><path d="M12 3l3 2.5 4-.5-.5 4L21 12l-2.5 3 .5 4-4-.5L12 21l-3-2.5-4 .5.5-4L3 12l2.5-3-.5-4 4 .5L12 3z"/><circle cx="12" cy="12" r="3"/></svg>,
+        knot:    <svg {...props}><path d="M5 5c5 0 9 4 9 9M19 5c-5 0-9 4-9 9M5 19c5 0 9-4 9-9M19 19c-5 0-9-4-9-9"/></svg>,
+        shield:  <svg {...props}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>,
+        wave:    <svg {...props}><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>,
+        eye:     <svg {...props}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>,
+        prompt:  <svg {...props}><path d="M5 7l4 5-4 5M11 17h8"/></svg>,
+        coin:    <svg {...props}><circle cx="12" cy="12" r="8"/><path d="M9 9h4a2 2 0 010 4h-2a2 2 0 000 4h4M12 7v2M12 15v2"/></svg>,
+        mic:     <svg {...props}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/></svg>,
+        tent:    <svg {...props}><path d="M12 4L3 20h18L12 4zM12 4v16M8 20l4-7 4 7"/></svg>,
+        fire:    <svg {...props}><path d="M12 3c1 4 5 5 5 10a5 5 0 11-10 0c0-3 2-4 2-7 0 0 2 1 3-3z"/></svg>,
+        flag:    <svg {...props}><path d="M5 4v16M5 4h12l-2 4 2 4H5"/></svg>,
+        flex:    <svg {...props}><path d="M5 12h4a3 3 0 003-3V5M3 14a4 4 0 004 4h4v-3M11 18h4a4 4 0 004-4v-3"/></svg>,
+        spark:   <svg {...props}><path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>,
+      };
+      return G[name] || G.spark;
+    };
+
+    function Patch({ glyph='badge', label='', color='forest', size='md', earned=true }) {
+      const px = { sm:64, md:110, lg:160 }[size];
+      const labelSize = { sm:8, md:11, lg:14 }[size];
+      const glyphSize = { sm:22, md:38, lg:56 }[size];
+      const palette = {
+        forest:['#2c4a39','#1a2d23','#f1e6cf'],
+        ember: ['#c85a2c','#7a2f15','#f1e6cf'],
+        lake:  ['#3d6b87','#1e3a4d','#f1e6cf'],
+        sun:   ['#ecb83a','#7a5a10','#1a1d20'],
+        pine:  ['#1a2d23','#0d1a13','#ecb83a'],
+        berry: ['#8a3a4a','#4d1e28','#f1e6cf'],
+      }[color] || ['#2c4a39','#1a2d23','#f1e6cf'];
+      const [bg, edge, fg] = palette;
+      const r = px / 2;
+      const stitchR = r - 6;
+      return (
+        <div style={{ display:'inline-flex', flexDirection:'column', alignItems:'center', gap:6, opacity:earned?1:.3, filter:earned?'none':'grayscale(.8)' }}>
+          <div style={{ position:'relative', width:px, height:px, filter:'drop-shadow(0 4px 8px rgba(0,0,0,.25))' }}>
+            <svg width={px} height={px} viewBox={`0 0 ${px} ${px}`}>
+              <g>{Array.from({length:24}).map((_, i) => {
+                const a = (i/24)*Math.PI*2;
+                const cx = r + Math.cos(a)*(r-3);
+                const cy = r + Math.sin(a)*(r-3);
+                return <circle key={i} cx={cx} cy={cy} r={3} fill={bg}/>;
+              })}</g>
+              <circle cx={r} cy={r} r={r-4} fill={bg} stroke={edge} strokeWidth="1.5"/>
+              <circle cx={r} cy={r} r={stitchR} fill="none" stroke={fg} strokeWidth="1" strokeDasharray="3 3" opacity=".6"/>
+              <ellipse cx={r} cy={r-r*.3} rx={r*.7} ry={r*.25} fill="white" opacity=".08"/>
+            </svg>
+            <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', color:fg }}>
+              <Glyph name={glyph} size={glyphSize} stroke={fg}/>
+            </div>
+          </div>
+          {label && <div className="mono" style={{ fontSize:labelSize, letterSpacing:'.14em', textTransform:'uppercase', color:'var(--char)', fontWeight:600 }}>{label}</div>}
+        </div>
+      );
+    }
+
+    function Roundel({ size=200, primary='var(--forest)', accent='var(--ember)', bg='var(--canvas)' }) {
+      const r = size / 2;
+      const id = React.useId();
+      const arcId = 'arc-' + id;
+      return (
+        <div style={{ width:size, height:size, filter:'drop-shadow(0 4px 10px rgba(0,0,0,.22))' }}>
+          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            <circle cx={r} cy={r} r={r-2} fill={primary}/>
+            <circle cx={r} cy={r} r={r-8} fill="none" stroke={bg} strokeWidth="1" strokeDasharray="2 3" opacity=".6"/>
+            <circle cx={r} cy={r} r={r*0.62} fill={bg} stroke={primary} strokeWidth="2"/>
+            <g transform={`translate(${r}, ${r})`}>
+              <path d={`M ${-r*0.36} ${r*0.18} L ${-r*0.08} ${-r*0.18} L ${r*0.06} ${r*0} L ${r*0.22} ${-r*0.22} L ${r*0.40} ${r*0.18} Z`} fill={primary}/>
+              <circle cx={r*0.18} cy={-r*0.26} r={r*0.07} fill={accent}/>
+              <line x1={-r*0.42} y1={r*0.22} x2={r*0.42} y2={r*0.22} stroke={primary} strokeWidth="1.5"/>
+              <circle cx={-r*0.28} cy={r*0.22} r="2" fill={accent}/>
+              <circle cx={0} cy={r*0.22} r="2" fill={accent}/>
+              <circle cx={r*0.28} cy={r*0.22} r="2" fill={accent}/>
+            </g>
+            <defs>
+              <path id={arcId} d={`M ${r} ${r} m -${r-16} 0 a ${r-16} ${r-16} 0 1 1 ${(r-16)*2} 0`}/>
+              <path id={arcId+'-bot'} d={`M ${r} ${r} m -${r-16} 0 a ${r-16} ${r-16} 0 1 0 ${(r-16)*2} 0`}/>
+            </defs>
+            <text fill={bg} style={{ fontFamily:'var(--f-display)', fontSize:size*0.10, letterSpacing:size*0.012 }}>
+              <textPath href={`#${arcId}`} startOffset="50%" textAnchor="middle">★ AI AGENT CAMP ★</textPath>
+            </text>
+            <text fill={bg} style={{ fontFamily:'var(--f-mono)', fontSize:size*0.07, letterSpacing:size*0.022, fontWeight:600 }}>
+              <textPath href={`#${arcId}-bot`} startOffset="50%" textAnchor="middle">EST. 2026 — ALL TROOPS WELCOME</textPath>
+            </text>
+          </svg>
+        </div>
+      );
+    }
+
+    function Button({ children, variant='primary', size='md', icon, full=false, onClick }) {
+      const pad = { sm:'8px 14px', md:'12px 22px', lg:'16px 28px' }[size];
+      const fs = { sm:12, md:14, lg:16 }[size];
+      const styles = {
+        primary:   { bg:'var(--ink)',    fg:'var(--canvas)', bd:'var(--ink)' },
+        secondary: { bg:'var(--canvas)', fg:'var(--ink)',    bd:'var(--ink)' },
+        accent:    { bg:'var(--ember)',  fg:'var(--canvas)', bd:'var(--ember)' },
+        ghost:     { bg:'transparent',   fg:'var(--ink)',    bd:'transparent' },
+        pill:      { bg:'var(--forest)', fg:'var(--canvas)', bd:'var(--forest)' },
+      }[variant];
+      const radius = variant === 'pill' ? 'var(--r-pill)' : 'var(--r-3)';
+      return (
+        <button onClick={onClick} style={{
+          display:'inline-flex', alignItems:'center', gap:10,
+          background:styles.bg, color:styles.fg, border:`1.5px solid ${styles.bd}`,
+          borderRadius:radius, padding:pad,
+          fontFamily:'var(--f-display)', fontSize:fs, letterSpacing:'.06em',
+          textTransform:'uppercase', cursor:'pointer',
+          boxShadow:variant==='ghost'?'none':'0 2px 0 rgba(0,0,0,.12)',
+          width:full?'100%':'auto', justifyContent:'center',
+          transition:'transform .08s ease',
+        }}
+        onMouseDown={e=>e.currentTarget.style.transform='translateY(1px)'}
+        onMouseUp={e=>e.currentTarget.style.transform='translateY(0)'}
+        onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
+          {icon && <Glyph name={icon} size={fs+2} stroke={styles.fg}/>}
+          {children}
+        </button>
+      );
+    }
+
+    function Stamp({ children='APPROVED', sub='', color='var(--berry)', rotate=-8, size=130 }) {
+      const r = size / 2;
+      return (
+        <div style={{
+          width:size, height:size, transform:`rotate(${rotate}deg)`,
+          color, fontFamily:'var(--f-display)',
+          border:`2.5px solid ${color}`, borderRadius:'50%',
+          display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center',
+          letterSpacing:'.04em', textAlign:'center', position:'relative',
+          boxShadow:`inset 0 0 0 2px ${color}`,
+          opacity:.82, mixBlendMode:'multiply',
+        }}>
+          <div style={{ fontSize:r*0.32 }}>{children}</div>
+          {sub && <div style={{ fontFamily:'var(--f-mono)', fontSize:9, marginTop:4, letterSpacing:'.18em' }}>{sub}</div>}
+        </div>
+      );
+    }
+
+    function AgentCard({ camper }) {
+      const troop = window.AAC_DATA.TROOPS.find(t => t.key === camper.troop);
+      const padded = String(camper.id).padStart(2,'0');
+      const portrait = `assets/agents/agent-${padded}.png`;
+      return (
+        <div style={{
+          background:'var(--white)', border:'1.5px solid var(--ink)',
+          borderRadius:'var(--r-3)', overflow:'hidden', boxShadow:'var(--sh-card)',
+          display:'flex', flexDirection:'column', position:'relative',
+        }}>
+          <div style={{
+            display:'flex', justifyContent:'space-between', alignItems:'center',
+            padding:'8px 14px', background:troop.color, color:'var(--canvas)',
+            fontFamily:'var(--f-mono)', fontSize:10, letterSpacing:'.14em', textTransform:'uppercase',
+          }}>
+            <span>{troop.name}</span><span>#{padded}</span>
+          </div>
+          <div style={{ position:'relative', aspectRatio:'1 / 1', background:'#6c7375' }}>
+            <img src={portrait} alt={camper.name} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}/>
+            <div style={{
+              position:'absolute', bottom:0, left:0, right:0,
+              background:'rgba(26,29,32,.78)', color:'var(--canvas)',
+              padding:'6px 12px', fontFamily:'var(--f-mono)', fontSize:9,
+              letterSpacing:'.2em', display:'flex', justifyContent:'space-between',
+            }}>
+              <span>AAC-{padded}-{camper.since}</span><span>● REC</span>
+            </div>
+          </div>
+          <div style={{ padding:'14px 16px 4px' }}>
+            <div style={{ fontFamily:'var(--f-display)', fontSize:28, lineHeight:1, letterSpacing:'.01em' }}>{camper.name}</div>
+            <div style={{ fontFamily:'var(--f-serif)', fontStyle:'italic', color:'var(--slate)', marginTop:2 }}>{camper.role}</div>
+          </div>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', borderTop:'1px dashed var(--ink)', marginTop:12 }}>
+            {[['RANK',camper.rank],['ENROLLED',camper.since]].map(([k,v]) => (
+              <div key={k} style={{ padding:'10px 16px', borderRight:k==='RANK'?'1px dashed var(--ink)':'none' }}>
+                <div className="mono" style={{ fontSize:9, color:'var(--slate)', letterSpacing:'.16em' }}>{k}</div>
+                <div style={{ fontFamily:'var(--f-display)', fontSize:18, marginTop:2 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    Object.assign(window, { Glyph, Patch, Roundel, Button, Stamp, AgentCard });
+  </script>
+
+  <!-- SCENERY (SVG illustrations) -->
+  <script type="text/babel">
+    const Scenery = {
+      Pine: ({ size=80, color='var(--forest)', trunk='var(--char)' }) => (
+        <svg width={size} height={size*1.3} viewBox="0 0 100 130" fill="none">
+          <rect x="44" y="100" width="12" height="22" fill={trunk}/>
+          <path d="M50 6 L18 56 L34 56 L8 96 L92 96 L66 56 L82 56 Z" fill={color}/>
+        </svg>
+      ),
+      Fir: ({ size=80, color='var(--forest)' }) => (
+        <svg width={size} height={size*1.4} viewBox="0 0 100 140" fill="none">
+          <rect x="44" y="116" width="12" height="20" fill="var(--char)"/>
+          <path d="M50 4 L26 38 L42 38 L18 70 L38 70 L10 104 L90 104 L62 70 L82 70 L58 38 L74 38 Z" fill={color}/>
+        </svg>
+      ),
+      Mountains: ({ width=800, height=200, primary='var(--forest)', secondary='var(--pine)', snow='var(--canvas)' }) => (
+        <svg width={width} height={height} viewBox="0 0 800 200" fill="none" preserveAspectRatio="none">
+          <path d="M0 200 L0 110 L120 50 L220 130 L320 70 L440 140 L560 60 L680 130 L800 90 L800 200 Z" fill={secondary}/>
+          <path d="M0 200 L0 150 L80 100 L180 170 L260 110 L380 180 L490 100 L600 160 L720 110 L800 150 L800 200 Z" fill={primary}/>
+          <path d="M110 60 L120 50 L132 62 L126 68 L120 64 L114 68 Z" fill={snow}/>
+          <path d="M310 80 L320 70 L335 88 L326 92 L320 86 L314 90 Z" fill={snow}/>
+          <path d="M550 70 L560 60 L578 80 L568 86 L562 78 L554 84 Z" fill={snow}/>
+        </svg>
+      ),
+      Tent: ({ size=200, primary='var(--ember)', secondary='var(--berry)', interior='var(--ink)' }) => (
+        <svg width={size} height={size*0.85} viewBox="0 0 200 170" fill="none">
+          <line x1="0" y1="160" x2="200" y2="160" stroke="var(--char)" strokeWidth="2" strokeDasharray="6 4"/>
+          <path d="M100 20 L20 158 L180 158 Z" fill={primary}/>
+          <path d="M100 20 L60 90 L140 90 Z" fill={secondary} opacity=".85"/>
+          <path d="M100 80 L72 158 L128 158 Z" fill={interior}/>
+          <path d="M100 80 L100 158" stroke="var(--canvas)" strokeWidth="1.5"/>
+          <line x1="100" y1="20" x2="100" y2="0" stroke="var(--char)" strokeWidth="2"/>
+          <path d="M100 2 L118 8 L100 14 Z" fill="var(--sun)"/>
+          <line x1="20" y1="158" x2="14" y2="166" stroke="var(--char)" strokeWidth="2"/>
+          <line x1="180" y1="158" x2="186" y2="166" stroke="var(--char)" strokeWidth="2"/>
+        </svg>
+      ),
+      Fire: ({ size=120 }) => (
+        <svg width={size} height={size} viewBox="0 0 120 120" fill="none">
+          <rect x="20" y="92" width="80" height="8" rx="2" fill="var(--char)" transform="rotate(-6 60 96)"/>
+          <rect x="22" y="100" width="76" height="8" rx="2" fill="#3a2a1e" transform="rotate(4 60 104)"/>
+          <path d="M60 26 C70 44 84 50 80 70 C78 84 70 92 60 92 C50 92 42 84 40 70 C36 50 50 44 60 26 Z" fill="var(--ember)"/>
+          <path d="M60 42 C66 54 74 58 72 70 C70 80 66 86 60 86 C54 86 50 80 48 70 C46 58 54 54 60 42 Z" fill="var(--sun)"/>
+          <circle cx="60" cy="70" r="3" fill="var(--canvas)"/>
+        </svg>
+      ),
+      Sun: ({ size=120, color='var(--sun)', rays=true }) => (
+        <svg width={size} height={size} viewBox="0 0 120 120" fill="none">
+          {rays && Array.from({length:12}).map((_, i) => {
+            const a = (i/12)*Math.PI*2;
+            const x1 = 60 + Math.cos(a)*48, y1 = 60 + Math.sin(a)*48;
+            const x2 = 60 + Math.cos(a)*58, y2 = 60 + Math.sin(a)*58;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth="3" strokeLinecap="round"/>;
+          })}
+          <circle cx="60" cy="60" r="38" fill={color}/>
+          <circle cx="60" cy="60" r="38" fill="rgba(0,0,0,.10)"/>
+          <circle cx="60" cy="60" r="32" fill={color}/>
+        </svg>
+      ),
+      Lodge: ({ size=220 }) => (
+        <svg width={size} height={size*0.78} viewBox="0 0 220 172" fill="none">
+          <rect x="20" y="80" width="180" height="80" fill="#8a6a44"/>
+          {[92,104,116,128,140,152].map(y => (
+            <line key={y} x1="20" y1={y} x2="200" y2={y} stroke="#5a4528" strokeWidth="2"/>
+          ))}
+          <path d="M10 84 L110 30 L210 84 Z" fill="var(--pine)"/>
+          <path d="M10 84 L110 30 L210 84 L200 88 L110 38 L20 88 Z" fill="var(--ink)" opacity=".4"/>
+          <rect x="98" y="116" width="24" height="44" fill="var(--char)"/>
+          <circle cx="116" cy="140" r="2" fill="var(--sun)"/>
+          <rect x="40" y="100" width="32" height="28" fill="var(--sun)"/>
+          <line x1="56" y1="100" x2="56" y2="128" stroke="var(--char)" strokeWidth="1.5"/>
+          <line x1="40" y1="114" x2="72" y2="114" stroke="var(--char)" strokeWidth="1.5"/>
+          <rect x="148" y="100" width="32" height="28" fill="var(--sun)"/>
+          <line x1="164" y1="100" x2="164" y2="128" stroke="var(--char)" strokeWidth="1.5"/>
+          <line x1="148" y1="114" x2="180" y2="114" stroke="var(--char)" strokeWidth="1.5"/>
+          <rect x="160" y="34" width="14" height="34" fill="#5a4528"/>
+          <circle cx="167" cy="20" r="6" fill="var(--mist)" opacity=".7"/>
+          <circle cx="173" cy="10" r="5" fill="var(--mist)" opacity=".5"/>
+        </svg>
+      ),
+      Landscape: ({ width=1280, height=220 }) => (
+        <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} fill="none" preserveAspectRatio="xMidYEnd slice">
+          <defs>
+            <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="#f8efd9"/>
+              <stop offset="100%" stopColor="#ecdcb4"/>
+            </linearGradient>
+          </defs>
+          <rect width={width} height={height} fill="url(#sky)"/>
+          <circle cx={width*0.78} cy={height*0.25} r="32" fill="var(--sun)"/>
+          <path d={`M0 ${height} L0 ${height*0.55} L${width*0.15} ${height*0.30} L${width*0.30} ${height*0.55} L${width*0.45} ${height*0.32} L${width*0.60} ${height*0.55} L${width*0.78} ${height*0.35} L${width} ${height*0.55} L${width} ${height} Z`} fill="var(--pine)"/>
+          <path d={`M0 ${height} L0 ${height*0.72} L${width*0.10} ${height*0.52} L${width*0.22} ${height*0.78} L${width*0.36} ${height*0.55} L${width*0.50} ${height*0.78} L${width*0.65} ${height*0.50} L${width*0.78} ${height*0.75} L${width*0.92} ${height*0.55} L${width} ${height*0.72} L${width} ${height} Z`} fill="var(--forest)"/>
+          <rect x="0" y={height*0.82} width={width} height={height*0.18} fill="var(--moss)"/>
+          {[0.05,0.12,0.20,0.32,0.45,0.55,0.70,0.82,0.95].map((p, i) => {
+            const x = width*p; const y = height*0.82;
+            const s = 24 + (i%3)*6;
+            return (
+              <g key={i} transform={`translate(${x-s/2}, ${y-s*1.3})`}>
+                <rect x={s*0.42} y={s*0.95} width={s*0.16} height={s*0.25} fill="var(--char)"/>
+                <path d={`M${s/2} 0 L${s*0.18} ${s*0.55} L${s*0.32} ${s*0.55} L${s*0.08} ${s*0.95} L${s*0.92} ${s*0.95} L${s*0.68} ${s*0.55} L${s*0.82} ${s*0.55} Z`} fill="var(--forest)"/>
+              </g>
+            );
+          })}
+        </svg>
+      ),
+      Star: ({ size=22, color='var(--sun)' }) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+          <path d="M12 2 L14.5 9 L22 9.5 L16 14.5 L18 22 L12 17.5 L6 22 L8 14.5 L2 9.5 L9.5 9 Z"/>
+        </svg>
+      ),
+      Banner: ({ width=320, height=56, color='var(--ember)', children, textColor='var(--canvas)' }) => (
+        <div style={{ position:'relative', width, height, filter:'drop-shadow(0 3px 6px rgba(0,0,0,.18))' }}>
+          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position:'absolute', inset:0 }}>
+            <path d={`M0 8 L${width} 8 L${width-16} ${height/2} L${width} ${height-8} L0 ${height-8} L16 ${height/2} Z`} fill={color}/>
+            <path d={`M0 8 L0 ${height/2-6} L8 ${height/2} L0 ${height/2+6} L0 ${height-8} L-6 ${height-4} L-6 4 Z`} fill="rgba(0,0,0,.25)"/>
+            <path d={`M${width} 8 L${width} ${height/2-6} L${width-8} ${height/2} L${width} ${height/2+6} L${width} ${height-8} L${width+6} ${height-4} L${width+6} 4 Z`} fill="rgba(0,0,0,.25)"/>
+          </svg>
+          <div style={{
+            position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center',
+            color:textColor, fontFamily:'var(--f-display)', fontSize:height*0.42, letterSpacing:'.08em',
+            textTransform:'uppercase',
+          }}>{children}</div>
+        </div>
+      ),
+    };
+    window.AAC_SCENERY = Scenery;
+  </script>
+
+  <!-- LANDING SECTIONS A: Nav, Hero (wordmark + poster), Mission, Roster, Counselors -->
+  <script type="text/babel">
+    const { TROOPS:T_LP, ROSTER:R_LP } = window.AAC_DATA;
+    const S_LP = window.AAC_SCENERY;
+
+    function LPNav() {
+      return (
+        <nav style={{
+          display:'flex', alignItems:'center', justifyContent:'space-between',
+          padding:'18px 40px', borderBottom:'1.5px solid var(--ink)',
+          background:'var(--canvas)', position:'relative', zIndex:5,
+        }}>
+          <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+            <Roundel size={42}/>
+            <div style={{ fontFamily:'var(--f-display)', fontSize:18, letterSpacing:'.02em' }}>
+              AI AGENT <span style={{ color:'var(--ember)' }}>CAMP.</span>
+            </div>
+          </div>
+          <div style={{ display:'flex', gap:28, fontFamily:'var(--f-mono)', fontSize:11, letterSpacing:'.16em', textTransform:'uppercase' }}>
+            {['Sessions','Skills','Campers','Counselors','FAQ'].map(s => (
+              <a key={s} href={`#${s.toLowerCase()}`} style={{ color:'var(--ink)', textDecoration:'none' }}>{s}</a>
+            ))}
+          </div>
+          <div style={{ display:'flex', gap:10, alignItems:'center' }}>
+            <span className="mono" style={{ fontSize:10, letterSpacing:'.14em', color:'var(--slate)' }}>SESSION 1 — JUN 02</span>
+            <Button variant="primary" size="sm" icon="flag">Enroll</Button>
+          </div>
+        </nav>
+      );
+    }
+
+    function HeroWordmark() {
+      const [revealed, setRevealed] = React.useState(false);
+      React.useEffect(() => {
+        const id = setTimeout(() => setRevealed(true), 60);
+        return () => clearTimeout(id);
+      }, []);
+      const rise = (delay) => ({
+        transform: revealed ? 'translateY(0)' : 'translateY(36px)',
+        opacity: revealed ? 1 : 0,
+        transition: `transform .9s cubic-bezier(.2,.7,.2,1) ${delay}, opacity .9s ease ${delay}`,
+      });
+      return (
+        <section id="hero" style={{ position:'relative', overflow:'hidden', paddingTop:60, paddingBottom:0 }}>
+          <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse 70% 60% at 50% 30%, rgba(236,184,58,.30), transparent 70%), var(--canvas)' }}/>
+          <div style={{ position:'absolute', top:70, right:80, opacity:.9 }}>
+            <S_LP.Sun size={140}/>
+          </div>
+          <div style={{ position:'relative', display:'flex', justifyContent:'center', marginBottom:24 }}>
+            <S_LP.Banner width={420} height={48} color="var(--ember)">★ Now Enrolling · Summer 2026 ★</S_LP.Banner>
+          </div>
+          <div style={{ position:'relative', textAlign:'center', maxWidth:1100, margin:'0 auto', padding:'0 40px' }}>
+            <div style={{ fontFamily:'var(--f-display)', fontSize:'clamp(96px, 12vw, 180px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+              <span style={{ display:'block', ...rise('0s') }}>AI AGENT</span>
+              <span style={{ display:'block', color:'var(--ember)', ...rise('.15s') }}>CAMP<span style={{ color:'var(--ink)' }}>.</span></span>
+            </div>
+            <p style={{ fontFamily:'var(--f-serif)', fontSize:26, lineHeight:1.35, color:'var(--char)', maxWidth:'24ch', margin:'32px auto 8px', fontStyle:'italic', opacity:revealed?1:0, transition:'opacity .8s ease .55s' }}>
+              Learn what AI agents actually do —<br/>taught like camp, not college.
+            </p>
+            <p style={{ maxWidth:'52ch', margin:'0 auto', color:'var(--slate)', fontSize:17, lineHeight:1.55 }}>
+              Eight weeks. Real human counselors. Twelve skills you can use Monday morning.
+              No prior code, no jargon — just patches you actually earn.
+            </p>
+            <div style={{ display:'flex', gap:12, justifyContent:'center', marginTop:36, opacity:revealed?1:0, transition:'opacity .8s ease .75s', flexWrap:'wrap' }}>
+              <Button variant="primary" size="lg" icon="flag">Enroll for summer</Button>
+              <Button variant="secondary" size="lg" icon="map">See a sample day</Button>
+            </div>
+            <div style={{ display:'flex', justifyContent:'center', gap:36, marginTop:44, fontFamily:'var(--f-mono)', fontSize:11, letterSpacing:'.14em', textTransform:'uppercase', color:'var(--char)', flexWrap:'wrap' }}>
+              <span>★ 25 Bunks per session</span>
+              <span>★ 4 troops, 1 fire</span>
+              <span>★ 12 patches to earn</span>
+              <span>★ No code required</span>
+            </div>
+          </div>
+          <div style={{ position:'relative', marginTop:48 }}>
+            <div style={{ display:'flex', justifyContent:'space-around', alignItems:'flex-end', padding:'0 60px', position:'relative', zIndex:2, flexWrap:'wrap' }}>
+              <S_LP.Pine size={90}/>
+              <S_LP.Tent size={170} primary="var(--ember)" secondary="var(--berry)"/>
+              <S_LP.Fir size={120}/>
+              <S_LP.Lodge size={200}/>
+              <S_LP.Fir size={100}/>
+              <S_LP.Pine size={80}/>
+              <S_LP.Fire size={110}/>
+              <S_LP.Pine size={100}/>
+            </div>
+            <div style={{ height:18, background:'var(--moss)', borderTop:'2px solid var(--char)' }}/>
+          </div>
+        </section>
+      );
+    }
+
+    function HeroPoster() {
+      return (
+        <section id="hero" style={{ position:'relative', overflow:'hidden', background:'var(--ink)', color:'var(--canvas)', minHeight:720 }}>
+          <style>{`
+            @keyframes posterBreathe { 0%,100% { filter: grayscale(.45) contrast(1.05); } 50% { filter: grayscale(.05) contrast(1.05); } }
+            @keyframes posterFloat   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+            .poster-cell:hover img { filter: grayscale(0) contrast(1.08) !important; transform: scale(1.04); }
+            .poster-cell img { transition: filter .3s, transform .3s; }
+          `}</style>
+          <div style={{ display:'grid', gridTemplateColumns:'1.05fr 1fr', minHeight:720 }}>
+            <div style={{ padding:'40px 32px', position:'relative', borderRight:'1.5px solid var(--ember)' }}>
+              <div style={{ position:'absolute', top:20, left:32, right:32, display:'flex', justifyContent:'space-between', fontFamily:'var(--f-mono)', fontSize:10, letterSpacing:'.18em', color:'var(--canvas)', opacity:.6 }}>
+                <span>★ ROSTER NO. 14</span>
+                <span>2026 SUMMER COHORT</span>
+              </div>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(5, 1fr)', gap:4, marginTop:28 }}>
+                {R_LP.map(c => {
+                  const padded = String(c.id).padStart(2,'0');
+                  const troop = T_LP.find(t => t.key === c.troop);
+                  return (
+                    <div key={c.id} className="poster-cell" style={{ position:'relative', aspectRatio:'1 / 1', overflow:'hidden', border:'1px solid rgba(241,230,207,.18)', animation:`posterFloat ${4 + (c.id % 5) * .3}s ease-in-out infinite`, animationDelay:`${(c.id % 7) * .15}s` }}>
+                      <img src={`assets/agents/agent-${padded}.png`} alt={c.name} style={{ width:'100%', height:'100%', objectFit:'cover', filter:'grayscale(.4) contrast(1.05)', animation:`posterBreathe ${6 + (c.id % 4)}s ease-in-out infinite`, animationDelay:`${(c.id % 9) * .3}s` }}/>
+                      <div style={{ position:'absolute', bottom:0, left:0, right:0, padding:'4px 6px', background:'linear-gradient(to top, rgba(0,0,0,.85), transparent)', fontFamily:'var(--f-mono)', fontSize:8, letterSpacing:'.14em', display:'flex', justifyContent:'space-between' }}>
+                        <span>{c.name}</span><span style={{ color:troop.color, fontWeight:700 }}>●</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div style={{ padding:'64px 56px', display:'flex', flexDirection:'column', justifyContent:'center', position:'relative' }}>
+              <div className="eyebrow" style={{ color:'var(--sun)', marginBottom:16 }}>★ NOW ENROLLING · SUMMER 2026</div>
+              <div style={{ fontFamily:'var(--f-display)', fontSize:'clamp(60px, 7vw, 110px)', lineHeight:.85, letterSpacing:'-.01em' }}>
+                Meet the<br/>class of<br/><span style={{ color:'var(--ember)' }}>2026.</span>
+              </div>
+              <p style={{ fontFamily:'var(--f-serif)', fontSize:20, fontStyle:'italic', color:'var(--mist)', marginTop:28, maxWidth:'32ch', lineHeight:1.4 }}>
+                Twenty-five AI agents in training. Eight weeks. Twelve skills. One job: learn how to actually help you, supervised by humans the whole way.
+              </p>
+              <div style={{ display:'flex', gap:12, marginTop:36, flexWrap:'wrap' }}>
+                <Button variant="accent" size="lg" icon="flag">Enroll your spot</Button>
+                <Button variant="ghost" size="lg" icon="map"><span style={{ color:'var(--canvas)' }}>See the brochure</span></Button>
+              </div>
+              <div style={{ position:'absolute', bottom:36, right:56 }}>
+                <Stamp color="var(--sun)" rotate={-8} size={120} sub="OLD-INDEX LAKE">2026</Stamp>
+              </div>
+              <div style={{ position:'absolute', top:40, right:56 }}>
+                <Roundel size={92} primary="var(--canvas)" accent="var(--sun)" bg="var(--ink)"/>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function LPMission() {
+      const contrast = [
+        {
+          kind:'old',
+          label:'Other AI courses',
+          bullets:[
+            'Watch a 6-hour video. Read a PDF.',
+            '"Chat with the assistant" is the only UI.',
+            'Pass a multiple-choice quiz at the end.',
+            'Walk away with a certificate. And vibes.',
+          ],
+        },
+        {
+          kind:'new',
+          label:'AI Agent Camp',
+          bullets:[
+            'Every skill is a custom component you can poke.',
+            'A real agent lives inside each component — see it work, watch it fail.',
+            'A counselor sits next to you while you build it.',
+            'A held-out eval decides if you earn the patch. No grading on the curve.',
+          ],
+        },
+      ];
+      return (
+        <section id="sessions" style={{ padding:'110px 40px 90px', position:'relative', background:'var(--birch)' }}>
+          <div style={{ maxWidth:1240, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.1fr 1fr', gap:56, alignItems:'flex-end', marginBottom:56 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>★ Why camp · why now ★</div>
+                <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 96px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+                  You can't learn agents by <span style={{ color:'var(--ember)' }}>watching</span> them.
+                </h2>
+              </div>
+              <p className="serif" style={{ fontSize:21, fontStyle:'italic', color:'var(--char)', lineHeight:1.45, paddingBottom:14 }}>
+                We built a custom UI around each of our 25 agents — chat streams, retrieval clouds, latency meters, tool-call tracers. Then we put real humans next to them. The page below is what camp is. Scroll.
+              </p>
+            </div>
+
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
+              {contrast.map(c => (
+                <div key={c.kind} style={{
+                  background: c.kind === 'new' ? 'var(--ink)' : 'var(--white)',
+                  color: c.kind === 'new' ? 'var(--canvas)' : 'var(--ink)',
+                  border: c.kind === 'new' ? '1.5px solid var(--ink)' : '1.5px solid var(--line-strong)',
+                  borderRadius:'var(--r-3)', padding:'28px 32px',
+                  boxShadow: c.kind === 'new' ? 'var(--sh-card)' : 'var(--sh-paper)',
+                  position:'relative', minHeight:280,
+                }}>
+                  <div className="mono" style={{ fontSize:10, letterSpacing:'.18em', textTransform:'uppercase', color: c.kind === 'new' ? 'var(--sun)' : 'var(--slate)', marginBottom:10 }}>
+                    {c.kind === 'new' ? '★ AT CAMP' : 'ELSEWHERE'}
+                  </div>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:32, lineHeight:1, letterSpacing:'-.005em', marginBottom:22 }}>
+                    {c.label}
+                  </div>
+                  <ul style={{ listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:12 }}>
+                    {c.bullets.map((b, i) => (
+                      <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:12, fontFamily:'var(--f-serif)', fontSize:17, lineHeight:1.4 }}>
+                        <span style={{
+                          width:18, height:18, borderRadius:'50%', flexShrink:0, marginTop:4,
+                          border:`1.5px solid ${c.kind === 'new' ? 'var(--sun)' : 'var(--char)'}`,
+                          background: c.kind === 'new' ? 'var(--sun)' : 'transparent',
+                          display:'inline-flex', alignItems:'center', justifyContent:'center',
+                          fontFamily:'var(--f-mono)', fontSize:10, fontWeight:700,
+                          color: c.kind === 'new' ? 'var(--ink)' : 'var(--char)',
+                        }}>{c.kind === 'new' ? '✓' : '×'}</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {c.kind === 'new' && (
+                    <div style={{ position:'absolute', bottom:22, right:26 }}>
+                      <Stamp color="var(--sun)" rotate={-6} size={92} sub="EST. 2026">CAMP</Stamp>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div style={{ marginTop:56, padding:'22px 28px', background:'var(--white)', border:'1.5px dashed var(--ink)', borderRadius:'var(--r-3)', display:'flex', alignItems:'center', gap:24, flexWrap:'wrap', justifyContent:'space-between' }}>
+              <div style={{ display:'flex', alignItems:'center', gap:16 }}>
+                <Glyph name="compass" size={28} stroke="var(--ember)"/>
+                <div>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:22, lineHeight:1, letterSpacing:'.01em' }}>What you'll see, scrolling down:</div>
+                  <div className="serif" style={{ fontStyle:'italic', color:'var(--slate)', marginTop:4, fontSize:14 }}>
+                    Nine live agents, a 12-patch curriculum, the people running it, and the schedule.
+                  </div>
+                </div>
+              </div>
+              <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+                {['● bunkhouse demos','● curriculum','● coaching','● sessions'].map(s => (
+                  <span key={s} className="mono" style={{ fontSize:11, letterSpacing:'.14em', textTransform:'uppercase', padding:'6px 10px', background:'var(--canvas)', border:'1px solid var(--line)', borderRadius:'var(--r-pill)' }}>{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function FilterPill({ children, active, color, onClick }) {
+      return (
+        <button onClick={onClick} style={{
+          padding:'5px 12px', borderRadius:'var(--r-pill)',
+          border:`1.5px solid ${color}`,
+          background:active?color:'transparent',
+          color:active?'var(--canvas)':color,
+          fontFamily:'var(--f-mono)', fontSize:10, letterSpacing:'.14em',
+          textTransform:'uppercase', cursor:'pointer', fontWeight:600,
+          whiteSpace:'nowrap',
+        }}>{children}</button>
+      );
+    }
+
+    function LPRoster() {
+      const [troop, setTroop] = React.useState('all');
+      const [rank, setRank] = React.useState('all');
+      const ranks = ['all', ...Array.from(new Set(R_LP.map(c => c.rank)))];
+      const filtered = R_LP.filter(c =>
+        (troop === 'all' || c.troop === troop) &&
+        (rank === 'all' || c.rank === rank)
+      );
+      return (
+        <section id="campers" style={{ padding:'120px 40px 100px', background:'var(--canvas)' }}>
+          <div style={{ maxWidth:1180, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.2fr 1fr', gap:'var(--s-7)', alignItems:'end', marginBottom:36 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>★ Meet the campers ★</div>
+                <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 88px)', lineHeight:.9, letterSpacing:'-.01em' }}>
+                  25 campers.<br/>4 troops.<br/><span style={{ color:'var(--ember)' }}>One common fire.</span>
+                </h2>
+              </div>
+              <p className="serif" style={{ fontSize:19, fontStyle:'italic', color:'var(--char)', lineHeight:1.45 }}>
+                Each camper is a real AI agent we're training this summer. Filter by troop or rank
+                to see who's working on what — and which ones are graduating in August.
+              </p>
+            </div>
+            <div style={{
+              display:'flex', flexWrap:'wrap', gap:18,
+              padding:'18px 22px', background:'var(--white)',
+              border:'1.5px solid var(--ink)', borderRadius:'var(--r-3)', marginBottom:28,
+              alignItems:'center',
+            }}>
+              <div style={{ display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
+                <span className="mono" style={{ fontSize:11, letterSpacing:'.14em', color:'var(--slate)', textTransform:'uppercase' }}>Troop</span>
+                {[{ key:'all', label:'All', color:'var(--ink)' }, ...T_LP.map(t => ({ key:t.key, label:t.name.replace(' Troop',''), color:t.color }))].map(t => (
+                  <FilterPill key={t.key} active={troop === t.key} color={t.color} onClick={() => setTroop(t.key)}>{t.label}</FilterPill>
+                ))}
+              </div>
+              <div style={{ width:1, height:24, background:'var(--mist)', margin:'0 4px' }}/>
+              <div style={{ display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
+                <span className="mono" style={{ fontSize:11, letterSpacing:'.14em', color:'var(--slate)', textTransform:'uppercase' }}>Rank</span>
+                {ranks.map(r => (
+                  <FilterPill key={r} active={rank === r} color="var(--char)" onClick={() => setRank(r)}>{r === 'all' ? 'All' : r}</FilterPill>
+                ))}
+              </div>
+              <span className="mono" style={{ marginLeft:'auto', fontSize:11, color:'var(--slate)', letterSpacing:'.14em' }}>
+                ★ {filtered.length.toString().padStart(2,'0')} CAMPERS
+              </span>
+            </div>
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(5, 1fr)', gap:14 }}>
+              {filtered.map(c => <AgentCard key={c.id} camper={c}/>)}
+              {filtered.length === 0 && (
+                <div style={{ gridColumn:'1 / -1', padding:60, textAlign:'center', fontFamily:'var(--f-serif)', fontStyle:'italic', color:'var(--slate)' }}>
+                  No campers match. Try fewer filters.
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    window.AAC_LANDING_A = { LPNav, HeroWordmark, HeroPoster, LPMission, LPRoster };
+  </script>
+
+  <!-- LANDING SECTIONS B: Pin-a-patch, Testimonials, FAQ, Newsletter, Final CTA, Footer -->
+  <script type="text/babel">
+    const { PATCHES:P_LB, ROSTER:R_LB } = window.AAC_DATA;
+    const S_LB = window.AAC_SCENERY;
+
+    function LPPinPatch() {
+      const [pinned, setPinned] = React.useState(['plan','tool']);
+      const togglePatch = (id) => setPinned(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
+      return (
+        <section id="skills" style={{ padding:'120px 40px 100px', background:'var(--canvas)', position:'relative' }}>
+          <div style={{ maxWidth:1180, margin:'0 auto' }}>
+            <div className="eyebrow" style={{ marginBottom:16, textAlign:'center' }}>★ The skills ★</div>
+            <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 88px)', textAlign:'center', lineHeight:.9, letterSpacing:'-.01em' }}>
+              Twelve patches.<br/><span style={{ color:'var(--ember)' }}>Pin your sash.</span>
+            </h2>
+            <p className="serif" style={{ textAlign:'center', fontSize:20, fontStyle:'italic', color:'var(--char)', maxWidth:'52ch', margin:'20px auto 0', lineHeight:1.4 }}>
+              Tap a patch below to pin it to your sash. These are the twelve real skills we teach — every camper graduates with at least eight.
+            </p>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1.2fr', gap:28, marginTop:56, alignItems:'flex-start' }}>
+              <div style={{
+                background:'var(--white)', border:'1.5px solid var(--ink)',
+                borderRadius:'var(--r-3)', padding:32, boxShadow:'var(--sh-card)',
+                position:'relative', minHeight:520,
+              }}>
+                <div className="eyebrow" style={{ marginBottom:16 }}>Your sash</div>
+                <div style={{
+                  background:'var(--ember)', borderRadius:12, padding:'28px 22px',
+                  minHeight:380, position:'relative', overflow:'hidden',
+                  backgroundImage:'repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 8px)',
+                  border:'2px solid var(--char)',
+                }}>
+                  <div style={{ position:'absolute', inset:8, border:'1.5px dashed rgba(241,230,207,.55)', borderRadius:8, pointerEvents:'none' }}/>
+                  <div style={{ display:'flex', flexWrap:'wrap', gap:18, justifyContent:'center', alignContent:'flex-start', paddingTop:12 }}>
+                    {pinned.length === 0 ? (
+                      <div className="serif" style={{ fontStyle:'italic', color:'var(--canvas)', textAlign:'center', opacity:.9, padding:'60px 20px', fontSize:18, maxWidth:'24ch' }}>
+                        Pin a patch from the wall to see what you'd learn.
+                      </div>
+                    ) : (
+                      pinned.map(id => {
+                        const p = P_LB.find(p => p.id === id);
+                        return (
+                          <button key={id} onClick={() => togglePatch(id)} style={{ background:'transparent', border:'none', cursor:'pointer', padding:0 }}>
+                            <Patch glyph={p.glyph} color={p.color} label={p.label} size="md"/>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div style={{ position:'absolute', bottom:14, left:0, right:0, display:'flex', justifyContent:'space-between', padding:'0 22px', fontFamily:'var(--f-mono)', fontSize:11, letterSpacing:'.16em', color:'var(--canvas)', opacity:.9 }}>
+                    <span>★ {pinned.length.toString().padStart(2,'0')} PINNED</span>
+                    <span>{(12 - pinned.length).toString().padStart(2,'0')} TO EARN</span>
+                  </div>
+                </div>
+                <div className="serif" style={{ fontStyle:'italic', color:'var(--slate)', textAlign:'center', marginTop:18, fontSize:14 }}>
+                  Tap a pinned patch to remove it.
+                </div>
+              </div>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>The wall — tap to pin</div>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:14 }}>
+                  {P_LB.map(p => {
+                    const isPinned = pinned.includes(p.id);
+                    return (
+                      <button key={p.id} onClick={() => togglePatch(p.id)} style={{
+                        background:isPinned?'rgba(200,90,44,.10)':'var(--white)',
+                        border:`1.5px solid ${isPinned?'var(--ember)':'var(--line)'}`,
+                        borderRadius:'var(--r-3)', padding:18, cursor:'pointer',
+                        display:'flex', flexDirection:'column', alignItems:'center', gap:10,
+                        textAlign:'center', transition:'all .15s ease',
+                        boxShadow:isPinned?'inset 0 0 0 2px var(--ember)':'var(--sh-paper)',
+                      }}>
+                        <Patch glyph={p.glyph} color={p.color} label="" size="sm" earned={isPinned}/>
+                        <div style={{ fontFamily:'var(--f-display)', fontSize:14, letterSpacing:'.04em' }}>{p.label}</div>
+                        <div className="serif" style={{ fontSize:12, fontStyle:'italic', color:'var(--slate)', lineHeight:1.35 }}>{p.desc.split('.')[0]}.</div>
+                        <div className="mono" style={{ fontSize:9, letterSpacing:'.14em', color:isPinned?'var(--ember)':'var(--slate)', textTransform:'uppercase', marginTop:'auto' }}>
+                          {isPinned ? '★ PINNED' : 'TAP TO PIN'}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function LPFaq() {
+      const faqs = [
+        { q:"Do I need to know how to code?", a:"No. Half our campers have never written a line in their life. We start with plain English and build up. If you can text a friend, you can prompt an agent." },
+        { q:"What is an \"AI agent,\" really?", a:"An AI that can do small jobs for you — booking a flight, writing a report, answering customer email — and stop to ask when it's stuck. Camp teaches you how to set one up so it does the right thing instead of the wrong thing." },
+        { q:"How long is camp?", a:"Eight weeks. We run three sessions a summer (June, July, August). Pick the one that fits your calendar. About 8–10 hours a week, mostly evenings and Saturdays." },
+        { q:"Is this in-person or online?", a:"Hybrid. Two in-person weekends at Old-Index Lake (we provide bunks and food). The other six weeks are online with your troop on a regular weekly cadence." },
+        { q:"What's a \"patch\" exactly?", a:"A skill we test you on. You build something, your counselor evaluates it against a real rubric, and if you pass, you get the patch. Twelve total. We don't hand them out." },
+        { q:"How much does it cost?", a:"$1,800 for the full season, all-inclusive (bunks, mess hall, materials). Sliding scale available — about 30% of campers attend on partial scholarship." },
+      ];
+      const [open, setOpen] = React.useState(0);
+      return (
+        <section id="faq" style={{ padding:'120px 40px 100px', background:'var(--canvas)' }}>
+          <div style={{ maxWidth:980, margin:'0 auto' }}>
+            <div className="eyebrow" style={{ marginBottom:16, textAlign:'center' }}>★ Questions around the fire ★</div>
+            <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 88px)', textAlign:'center', lineHeight:.9, letterSpacing:'-.01em' }}>
+              You're not<br/>the <span style={{ color:'var(--ember)' }}>first one</span> to ask.
+            </h2>
+            <div style={{ marginTop:56, background:'var(--white)', border:'1.5px solid var(--ink)', borderRadius:'var(--r-3)', overflow:'hidden' }}>
+              {faqs.map((f, i) => {
+                const isOpen = open === i;
+                return (
+                  <div key={i} style={{ borderTop:i?'1px dashed var(--ink)':'none' }}>
+                    <button onClick={() => setOpen(isOpen ? -1 : i)} style={{
+                      width:'100%', padding:'22px 26px', background:'transparent', border:'none',
+                      display:'flex', justifyContent:'space-between', alignItems:'center',
+                      cursor:'pointer', textAlign:'left', gap:18,
+                    }}>
+                      <div style={{ display:'flex', alignItems:'center', gap:18, flex:1 }}>
+                        <span className="mono" style={{ fontSize:11, color:'var(--ember)', letterSpacing:'.14em', minWidth:32 }}>0{i+1}</span>
+                        <span style={{ fontFamily:'var(--f-display)', fontSize:22, lineHeight:1.15, letterSpacing:'.01em' }}>{f.q}</span>
+                      </div>
+                      <span style={{
+                        width:32, height:32, borderRadius:'50%',
+                        border:'1.5px solid var(--ink)', display:'flex', alignItems:'center', justifyContent:'center',
+                        fontFamily:'var(--f-display)', fontSize:18, lineHeight:1,
+                        background:isOpen?'var(--ink)':'transparent', color:isOpen?'var(--canvas)':'var(--ink)',
+                        transition:'all .2s',
+                      }}>{isOpen?'–':'+'}</span>
+                    </button>
+                    {isOpen && (
+                      <div className="serif" style={{ padding:'0 26px 26px 76px', fontSize:17, lineHeight:1.55, color:'var(--char)' }}>{f.a}</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ marginTop:32, textAlign:'center', fontFamily:'var(--f-serif)', fontStyle:'italic', color:'var(--slate)', fontSize:17 }}>
+              Still wondering? Email the camp director: <span style={{ color:'var(--ember)', fontWeight:500 }}>maya@aiagentcamp.com</span>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function LPFinalCTA() {
+      return (
+        <section style={{ position:'relative', overflow:'hidden', background:'var(--ink)', color:'var(--canvas)', padding:'120px 40px' }}>
+          <div style={{ position:'absolute', inset:0, opacity:.55 }}>
+            <S_LB.Mountains width={1400} height={400} primary="var(--forest)" secondary="var(--pine)"/>
+          </div>
+          {[[10,16,14],[85,12,18],[22,8,12],[70,24,16],[45,14,14],[60,8,12],[95,28,16],[5,32,12]].map(([x, y, s], i) => (
+            <div key={i} style={{ position:'absolute', top:`${y}%`, left:`${x}%`, opacity:.8 }}>
+              <S_LB.Star size={s} color="var(--sun)"/>
+            </div>
+          ))}
+          <div style={{ position:'relative', maxWidth:1000, margin:'0 auto', textAlign:'center' }}>
+            <div className="eyebrow" style={{ color:'var(--sun)', marginBottom:18 }}>★ Last call before lights-out ★</div>
+            <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(64px, 8vw, 132px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+              Find your<br/><span style={{ color:'var(--ember)' }}>troop.</span>
+            </h2>
+            <p className="serif" style={{ fontStyle:'italic', fontSize:22, color:'var(--mist)', marginTop:28, maxWidth:'32ch', margin:'28px auto 0', lineHeight:1.4 }}>
+              Session 1 starts <span style={{ color:'var(--sun)' }}>June 02</span>.
+              Bunks fill in the order people commit. Don't pack last.
+            </p>
+            <div style={{ display:'flex', gap:14, justifyContent:'center', marginTop:44, flexWrap:'wrap' }}>
+              <Button variant="accent" size="lg" icon="flag">Enroll for $1,800</Button>
+              <Button variant="ghost" size="lg" icon="compass"><span style={{ color:'var(--canvas)' }}>Tour the camp first</span></Button>
+            </div>
+            <div style={{ marginTop:64, display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:0, border:'1.5px solid rgba(241,230,207,.4)', borderRadius:'var(--r-3)', overflow:'hidden' }}>
+              {[['Session 1','Jun 02 — Jul 28','6 of 25 left'],['Session 2','Jul 07 — Sep 01','14 of 25 left'],['Session 3','Aug 11 — Oct 06','22 of 25 left']].map(([s, d, slots], i) => (
+                <div key={i} style={{ padding:'24px 26px', borderRight:i<2?'1px dashed rgba(241,230,207,.4)':'none', textAlign:'left' }}>
+                  <div className="mono" style={{ fontSize:10, letterSpacing:'.18em', color:'var(--sun)' }}>★ {s.toUpperCase()}</div>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:22, marginTop:6, color:'var(--canvas)' }}>{d}</div>
+                  <div className="serif" style={{ fontStyle:'italic', fontSize:14, color:'var(--mist)', marginTop:4 }}>{slots}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display:'flex', justifyContent:'center', marginTop:60 }}>
+              <S_LB.Fire size={120}/>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function LPFooter() {
+      return (
+        <footer style={{ background:'var(--pine)', color:'var(--canvas)', padding:'60px 40px 28px' }}>
+          <div style={{ maxWidth:1180, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.2fr 1fr 1fr 1fr', gap:40 }}>
+              <div>
+                <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+                  <Roundel size={64} primary="var(--canvas)" accent="var(--sun)" bg="var(--pine)"/>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:22 }}>AI AGENT <span style={{ color:'var(--ember)' }}>CAMP.</span></div>
+                </div>
+                <p className="serif" style={{ fontStyle:'italic', color:'var(--mist)', marginTop:18, fontSize:15, lineHeight:1.45, maxWidth:'30ch' }}>
+                  A real summer camp for people learning to work with AI agents. Eight weeks. Old-Index Lake. Est. 2026.
+                </p>
+              </div>
+              {[
+                ['Sessions', ['Summer 1 — Jun','Summer 2 — Jul','Summer 3 — Aug','Winter 2027 (waitlist)']],
+                ['Camp',     ['About','Counselors','Curriculum','Field guide']],
+                ['Visit',    ['Old-Index Lake','How to get here','Family weekend','Contact']],
+              ].map(([title, items]) => (
+                <div key={title}>
+                  <div className="eyebrow" style={{ color:'var(--sun)', marginBottom:14 }}>★ {title}</div>
+                  <ul style={{ listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:8 }}>
+                    {items.map(i => (
+                      <li key={i}><a href="#" style={{ color:'var(--canvas)', textDecoration:'none', fontFamily:'var(--f-sans)', fontSize:14, opacity:.8 }}>{i}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div style={{
+              marginTop:48, paddingTop:22, borderTop:'1px dashed rgba(241,230,207,.4)',
+              display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:16,
+              fontFamily:'var(--f-mono)', fontSize:10, letterSpacing:'.16em',
+              color:'var(--mist)', textTransform:'uppercase',
+            }}>
+              <span>© AI Agent Camp 2026 · Old-Index Lake</span>
+              <span>★ All troops welcome ★ Equal-opportunity bunks</span>
+              <span>Made beside a fire</span>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    window.AAC_LANDING_B = { LPPinPatch, LPFaq, LPFinalCTA, LPFooter };
+  </script>
+
+  <!-- BUNKHOUSE — 9 live animated demos (chat, vision, retrieval, tools, schema, streaming, latency, sub-agents, tone) -->
+  <script type="text/babel">
+    const { TROOPS:T_BH, ROSTER:R_BH } = window.AAC_DATA;
+
+    function useStep(max, intervalMs = 1400) {
+      const [step, setStep] = React.useState(0);
+      React.useEffect(() => {
+        const id = setInterval(() => setStep(s => (s + 1) % max), intervalMs);
+        return () => clearInterval(id);
+      }, [max, intervalMs]);
+      return step;
+    }
+
+    function LivePortrait({ id, size = 56, troopColor = 'var(--ember)', delay = 0 }) {
+      const padded = String(id).padStart(2, '0');
+      return (
+        <div style={{
+          position:'relative', width:size, height:size, flexShrink:0,
+          animation:`bhBob 3.4s ease-in-out infinite`,
+          animationDelay:`${delay}s`,
+        }}>
+          <div style={{
+            position:'absolute', inset:-4, borderRadius:'50%',
+            border:`1.5px dashed ${troopColor}`, opacity:.55,
+            animation:'bhSpin 22s linear infinite',
+          }}/>
+          <div style={{
+            width:size, height:size, borderRadius:'50%', overflow:'hidden',
+            border:`2.5px solid ${troopColor}`,
+            background:'#6c7375',
+          }}>
+            <img src={`assets/agents/agent-${padded}.png`} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}/>
+          </div>
+          <div style={{
+            position:'absolute', bottom:-2, right:-2,
+            width:12, height:12, borderRadius:'50%',
+            background:'#4caf6a', border:'2px solid var(--white)',
+            animation:'bhPulse 1.6s ease-in-out infinite',
+          }}/>
+        </div>
+      );
+    }
+
+    function DemoCard({ camperId, patches = [], cta, children, accent }) {
+      const camper = R_BH.find(c => c.id === camperId);
+      const troop = T_BH.find(t => t.key === camper.troop);
+      const padded = String(camper.id).padStart(2, '0');
+      return (
+        <div style={{
+          background:'var(--white)', border:'1.5px solid var(--ink)',
+          borderRadius:'var(--r-3)', boxShadow:'var(--sh-card)',
+          display:'flex', flexDirection:'column', overflow:'hidden',
+          position:'relative', minHeight:440,
+        }}>
+          <div style={{
+            display:'flex', alignItems:'center', justifyContent:'space-between',
+            padding:'7px 14px', background:troop.color, color:'var(--canvas)',
+            fontFamily:'var(--f-mono)', fontSize:9.5, letterSpacing:'.18em', textTransform:'uppercase',
+          }}>
+            <span>● LIVE · {troop.name}</span>
+            <span>AAC–{padded}</span>
+          </div>
+          <div style={{ display:'flex', gap:14, alignItems:'center', padding:'16px 18px 12px' }}>
+            <LivePortrait id={camper.id} size={64} troopColor={troop.color} delay={(camper.id % 5) * 0.4}/>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontFamily:'var(--f-display)', fontSize:26, lineHeight:1, letterSpacing:'.01em' }}>{camper.name}</div>
+              <div className="mono" style={{ fontSize:10, letterSpacing:'.14em', color:'var(--ember)', textTransform:'uppercase', marginTop:4 }}>{camper.role}</div>
+            </div>
+          </div>
+          <div style={{
+            margin:'0 14px', padding:14,
+            background:'var(--canvas)', border:'1px solid var(--line)', borderRadius:'var(--r-3)',
+            flex:1, position:'relative', overflow:'hidden',
+          }}>
+            {children}
+          </div>
+          <div style={{
+            display:'flex', justifyContent:'space-between', alignItems:'center',
+            padding:'12px 16px 14px', gap:8, flexWrap:'wrap',
+          }}>
+            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+              {patches.map(p => (
+                <span key={p} style={{
+                  fontFamily:'var(--f-mono)', fontSize:9, letterSpacing:'.14em', textTransform:'uppercase',
+                  padding:'3px 8px', border:`1px solid ${accent || 'var(--char)'}`, color:accent || 'var(--char)',
+                  borderRadius:'var(--r-pill)', fontWeight:600, background:'var(--white)',
+                }}>★ {p}</span>
+              ))}
+            </div>
+            {cta && (
+              <span className="mono" style={{ fontSize:10, letterSpacing:'.14em', color:'var(--slate)', textTransform:'uppercase' }}>
+                {cta} →
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function DemoChat() {
+      const reply = "I can. I'll check United and refund to your camp card — give me 8 seconds.";
+      const step = useStep(reply.length + 14, 90);
+      const typed = step < 6 ? '' : reply.slice(0, Math.min(step - 6, reply.length));
+      return (
+        <DemoCard camperId={1} patches={['planner','tool-use']} cta="Talk to ECHO" accent="var(--lake)">
+          <div style={{ display:'flex', flexDirection:'column', gap:8, fontFamily:'var(--f-sans)', fontSize:13 }}>
+            <div style={{ alignSelf:'flex-end', maxWidth:'78%', background:'var(--ink)', color:'var(--canvas)', padding:'8px 12px', borderRadius:'14px 14px 4px 14px', lineHeight:1.35 }}>
+              Cancel my flight to Denver tomorrow?
+            </div>
+            <div style={{ alignSelf:'flex-start', maxWidth:'84%', background:'var(--white)', border:'1px solid var(--line)', padding:'8px 12px', borderRadius:'14px 14px 14px 4px', lineHeight:1.4 }}>
+              {typed}{step < reply.length + 6 && <span style={{ display:'inline-block', width:7, height:14, background:'var(--ember)', marginLeft:2, verticalAlign:'-2px', animation:'bhBlink 1s steps(2) infinite' }}/>}
+            </div>
+            <div style={{ display:'flex', gap:6, marginTop:4, fontFamily:'var(--f-mono)', fontSize:9.5, letterSpacing:'.12em' }}>
+              <span style={{ padding:'3px 8px', background:'var(--lake)', color:'var(--canvas)', borderRadius:'var(--r-pill)' }}>tool: united.refund</span>
+              <span style={{ padding:'3px 8px', background:'var(--white)', border:'1px solid var(--line)', borderRadius:'var(--r-pill)', color:'var(--char)' }}>180ms</span>
+            </div>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoVision() {
+      const step = useStep(4, 900);
+      const boxes = [
+        { x:14, y:22, w:36, h:50, label:'person', conf:'0.94', color:'var(--ember)' },
+        { x:56, y:44, w:30, h:32, label:'dog',    conf:'0.87', color:'var(--sun)' },
+        { x:30, y:70, w:50, h:8,  label:'leash',  conf:'0.71', color:'var(--lake)' },
+      ];
+      return (
+        <DemoCard camperId={16} patches={['vision','evals']} cta="See PIXEL's eye" accent="var(--ember)">
+          <div style={{ position:'relative', height:180, borderRadius:8, overflow:'hidden',
+            background:'linear-gradient(135deg, #9aaa86 0%, #7a8e6c 60%, #5f7656 100%)',
+          }}>
+            <div style={{ position:'absolute', left:'20%', top:'28%', width:'24%', height:'50%', background:'#3a3a40', borderRadius:'40% 40% 20% 20%' }}/>
+            <div style={{ position:'absolute', left:'60%', top:'50%', width:'22%', height:'28%', background:'#caa37a', borderRadius:'40% 50% 40% 50%' }}/>
+            <div style={{ position:'absolute', left:0, bottom:0, width:'100%', height:'14%', background:'rgba(60,75,55,.65)' }}/>
+            {boxes.map((b, i) => i <= step && (
+              <div key={i} style={{
+                position:'absolute', left:`${b.x}%`, top:`${b.y}%`, width:`${b.w}%`, height:`${b.h}%`,
+                border:`2px solid ${b.color}`, boxShadow:`0 0 0 1px rgba(0,0,0,.4)`,
+                animation:'bhBoxIn .35s ease-out',
+              }}>
+                <span style={{
+                  position:'absolute', top:-18, left:-2,
+                  background:b.color, color:'var(--ink)',
+                  fontFamily:'var(--f-mono)', fontSize:9, padding:'2px 6px',
+                  letterSpacing:'.06em', fontWeight:700,
+                }}>{b.label} {b.conf}</span>
+              </div>
+            ))}
+            <div style={{ position:'absolute', top:8, right:8, fontFamily:'var(--f-mono)', fontSize:9, color:'var(--canvas)', background:'rgba(0,0,0,.55)', padding:'2px 6px', letterSpacing:'.1em' }}>
+              IMG_4421.jpg · 2048×1536
+            </div>
+          </div>
+          <div className="mono" style={{ fontSize:10, color:'var(--slate)', marginTop:10, letterSpacing:'.1em' }}>
+            detected {Math.min(step + 1, 3)} of 3 objects · model: vision-v3
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoRetrieval() {
+      const chips = ['fees.md','refund_policy.pdf','onboarding.txt','cancel.md','q3_calls.csv','rules.md','user_24.json','tickets.tsv','playbook.md','denver.md','flights.md','rates.md'];
+      const hits = [3, 9, 1];
+      const step = useStep(4, 1100);
+      return (
+        <DemoCard camperId={22} patches={['retrieval','frugality']} cta="Trace REMY's recall" accent="var(--lake)">
+          <div style={{ fontFamily:'var(--f-mono)', fontSize:10, color:'var(--slate)', letterSpacing:'.1em', marginBottom:8 }}>
+            query: "refund window for changed flights"
+          </div>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:5 }}>
+            {chips.map((c, i) => {
+              const isHit = hits.slice(0, step).includes(i);
+              return (
+                <div key={i} style={{
+                  padding:'7px 8px', borderRadius:4,
+                  background:isHit?'var(--lake)':'var(--white)',
+                  color:isHit?'var(--canvas)':'var(--char)',
+                  border:`1px solid ${isHit?'var(--lake)':'var(--line)'}`,
+                  fontFamily:'var(--f-mono)', fontSize:9, letterSpacing:'.04em',
+                  transition:'all .25s', textAlign:'center', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
+                  transform:isHit?'scale(1.05)':'scale(1)',
+                }}>{c}</div>
+              );
+            })}
+          </div>
+          <div style={{ marginTop:12, background:'var(--white)', border:'1px solid var(--line)', borderRadius:6, padding:10, fontFamily:'var(--f-serif)', fontSize:12.5, lineHeight:1.45, fontStyle:'italic', color:'var(--char)', minHeight:60 }}>
+            {step >= 3 ? (
+              <>"Changes within 24h of booking are <span style={{ background:'var(--sun)', padding:'0 3px' }}>fully refundable</span>; after that a $200 service fee applies."</>
+            ) : (
+              <span style={{ color:'var(--slate)' }}>scanning {482 - step * 120} of 482 chunks…</span>
+            )}
+          </div>
+          <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', marginTop:8, letterSpacing:'.1em', display:'flex', justifyContent:'space-between' }}>
+            <span>recall@3: {Math.min(step + 1, 3)}/3</span>
+            <span>cost: 0.0021¢</span>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoTools() {
+      const tools = [
+        { name:'search',   icon:'compass' },
+        { name:'calendar', icon:'flag' },
+        { name:'email',    icon:'flag' },
+        { name:'maps',     icon:'map' },
+        { name:'calc',     icon:'spark' },
+        { name:'sql',      icon:'prompt' },
+      ];
+      const step = useStep(tools.length * 2, 900);
+      const active = Math.floor(step / 2);
+      const phase = step % 2;
+      return (
+        <DemoCard camperId={10} patches={['tool-use','orchestration']} cta="Wire up OTTO" accent="var(--ember)">
+          <div style={{ fontFamily:'var(--f-mono)', fontSize:10, color:'var(--slate)', letterSpacing:'.1em', marginBottom:10 }}>
+            ▸ goal: "book a 3pm slot, email confirmation"
+          </div>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:8 }}>
+            {tools.map((t, i) => {
+              const isActive = i === active;
+              return (
+                <div key={t.name} style={{
+                  padding:'10px 10px', borderRadius:6,
+                  background:isActive?'var(--ember)':'var(--white)',
+                  color:isActive?'var(--canvas)':'var(--char)',
+                  border:`1px solid ${isActive?'var(--ember)':'var(--line)'}`,
+                  display:'flex', alignItems:'center', gap:8,
+                  fontFamily:'var(--f-mono)', fontSize:10, letterSpacing:'.08em',
+                  transition:'all .25s', textTransform:'uppercase',
+                  boxShadow:isActive?'0 0 0 3px rgba(200,90,44,.18)':'none',
+                  animation:isActive?'bhPulse 0.9s ease-in-out infinite':'none',
+                }}>
+                  <Glyph name={t.icon} size={14} stroke="currentColor"/>
+                  <span>{t.name}()</span>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ marginTop:12, fontFamily:'var(--f-mono)', fontSize:10.5, background:'var(--ink)', color:'var(--canvas)', padding:'8px 10px', borderRadius:4, lineHeight:1.5 }}>
+            <div style={{ color:'var(--sun)' }}>$ {tools[active].name}({phase === 0 ? '...' : 'OK'})</div>
+            <div style={{ color: phase === 1 ? '#9ae6a4' : 'var(--mist)' }}>
+              {phase === 1 ? '→ returned 200 in 142ms' : '→ awaiting response...'}
+            </div>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoSchema() {
+      const lines = [
+        ['  "intent"',  '"book_flight"'],
+        ['  "origin"',  '"SFO"'],
+        ['  "dest"',    '"DEN"'],
+        ['  "date"',    '"2026-06-12"'],
+        ['  "pax"',     '2'],
+        ['  "class"',   '"economy"'],
+        ['  "confirm"', 'true'],
+      ];
+      const step = useStep(lines.length + 4, 600);
+      return (
+        <DemoCard camperId={15} patches={['schema','tool-use']} cta="Validate with FOXY" accent="var(--ember)">
+          <div style={{ fontFamily:'var(--f-mono)', fontSize:11.5, lineHeight:1.7, background:'var(--ink)', color:'var(--canvas)', borderRadius:6, padding:'10px 14px', minHeight:200 }}>
+            <div style={{ color:'var(--mist)' }}>{'{'}</div>
+            {lines.map((l, i) => (
+              <div key={i} style={{ display:'flex', opacity:i < step ? 1 : 0, transition:'opacity .3s' }}>
+                <span style={{ color:'var(--sun)' }}>{l[0]}</span>
+                <span style={{ color:'var(--mist)' }}>:&nbsp;</span>
+                <span style={{ color:'#9cdcfe' }}>{l[1]}</span>
+                <span style={{ color:'var(--mist)' }}>{i < lines.length - 1 ? ',' : ''}</span>
+                {i === step - 1 && <span style={{ display:'inline-block', width:7, height:14, background:'var(--ember)', marginLeft:4, alignSelf:'center', animation:'bhBlink 1s steps(2) infinite' }}/>}
+              </div>
+            ))}
+            <div style={{ color:'var(--mist)' }}>{'}'}</div>
+          </div>
+          <div className="mono" style={{ fontSize:9.5, color:step > lines.length ? '#4caf6a' : 'var(--slate)', marginTop:8, letterSpacing:'.12em', textTransform:'uppercase', display:'flex', justifyContent:'space-between' }}>
+            <span>{step > lines.length ? '✓ schema ok · 7/7 fields' : `parsing... ${step}/${lines.length}`}</span>
+            <span>strict: true</span>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoStream() {
+      const text = "A good campfire begins with a tinder bundle the size of a softball, lit from below so the heat rises into the kindling above. Then build the lean-to.";
+      const step = useStep(text.length + 12, 35);
+      const shown = text.slice(0, Math.min(step, text.length));
+      return (
+        <DemoCard camperId={8} patches={['streaming','frugality']} cta="Pin GALE's TTFB" accent="var(--sun)">
+          <div style={{ fontFamily:'var(--f-mono)', fontSize:10, color:'var(--slate)', letterSpacing:'.1em', marginBottom:8, display:'flex', justifyContent:'space-between' }}>
+            <span>▸ ttft: <b style={{ color:'#4caf6a' }}>92ms</b></span>
+            <span>tok/s: <b>147</b></span>
+          </div>
+          <div style={{
+            background:'var(--white)', border:'1px solid var(--line)', borderRadius:6,
+            padding:'12px 14px', fontFamily:'var(--f-serif)', fontSize:14, lineHeight:1.55, color:'var(--char)',
+            minHeight:130,
+          }}>
+            {shown}
+            {step < text.length + 8 && <span style={{ display:'inline-block', width:7, height:16, background:'var(--ember)', marginLeft:1, verticalAlign:'-2px', animation:'bhBlink 0.8s steps(2) infinite' }}/>}
+          </div>
+          <div style={{ marginTop:10, height:6, background:'var(--mist)', borderRadius:3, overflow:'hidden' }}>
+            <div style={{ height:'100%', width:`${Math.min(100, (step / (text.length + 8)) * 100)}%`, background:'linear-gradient(to right, var(--sun), var(--ember))', transition:'width .1s' }}/>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoLatency() {
+      const [bars, setBars] = React.useState(Array.from({ length:14 }, () => 30 + Math.random() * 40));
+      React.useEffect(() => {
+        const id = setInterval(() => {
+          setBars(prev => [...prev.slice(1), 30 + Math.random() * 70]);
+        }, 700);
+        return () => clearInterval(id);
+      }, []);
+      const last = bars[bars.length - 1];
+      const ms = Math.round(120 + last * 1.4);
+      return (
+        <DemoCard camperId={23} patches={['streaming','frugality']} cta="Page OWEN" accent="var(--lake)">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:10 }}>
+            <div>
+              <div style={{ fontFamily:'var(--f-display)', fontSize:28, lineHeight:1, color:ms > 250 ? 'var(--berry)' : 'var(--forest)' }}>{ms}<span style={{ fontSize:14, color:'var(--slate)' }}> ms</span></div>
+              <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', letterSpacing:'.12em', textTransform:'uppercase', marginTop:2 }}>p50 · last 14 requests</div>
+            </div>
+            <div style={{ textAlign:'right' }}>
+              <div className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.1em' }}>SLA &lt; 300ms</div>
+              <div className="mono" style={{ fontSize:10, color:ms > 250 ? 'var(--berry)' : '#4caf6a', letterSpacing:'.1em', marginTop:4 }}>● {ms > 250 ? 'WARN' : 'OK'}</div>
+            </div>
+          </div>
+          <div style={{ height:110, display:'flex', alignItems:'flex-end', gap:4, background:'var(--white)', border:'1px solid var(--line)', borderRadius:6, padding:10 }}>
+            {bars.map((h, i) => (
+              <div key={i} style={{
+                flex:1, height:`${h}%`,
+                background:h > 75 ? 'var(--berry)' : h > 55 ? 'var(--ember)' : 'var(--forest)',
+                borderRadius:'2px 2px 0 0', transition:'height .35s ease',
+              }}/>
+            ))}
+          </div>
+          <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', marginTop:8, letterSpacing:'.12em', display:'flex', justifyContent:'space-between' }}>
+            <span>p95: 312ms</span><span>p99: 487ms</span><span>err: 0.02%</span>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoSubagents() {
+      const subs = [3, 9, 18];
+      const step = useStep(subs.length * 2 + 2, 700);
+      const active = Math.min(Math.floor(step / 2), subs.length);
+      return (
+        <DemoCard camperId={20} patches={['orchestration','planner']} cta="Dispatch with MILO" accent="var(--pine)">
+          <div style={{ position:'relative', height:210 }}>
+            <div style={{ position:'absolute', left:'50%', top:0, transform:'translateX(-50%)', display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
+              <LivePortrait id={20} size={48} troopColor="var(--pine)" delay={0}/>
+              <div className="mono" style={{ fontSize:9, letterSpacing:'.14em', color:'var(--char)' }}>MILO</div>
+            </div>
+            <svg width="100%" height="210" style={{ position:'absolute', left:0, top:0, pointerEvents:'none' }}>
+              {subs.map((_, i) => {
+                const x = 18 + i * 38;
+                const isLive = i < active;
+                return (
+                  <line key={i} x1="50%" y1="58" x2={`${x}%`} y2="150"
+                    stroke={isLive ? 'var(--ember)' : 'var(--mist)'} strokeWidth={isLive ? 1.8 : 1}
+                    strokeDasharray={isLive ? '0' : '3 3'}/>
+                );
+              })}
+            </svg>
+            {subs.map((sid, i) => {
+              const isLive = i < active;
+              return (
+                <div key={sid} style={{
+                  position:'absolute', left:`${18 + i * 38}%`, top:142,
+                  transform:'translateX(-50%)',
+                  display:'flex', flexDirection:'column', alignItems:'center', gap:3,
+                  opacity:isLive?1:.5, transition:'opacity .3s',
+                }}>
+                  <LivePortrait id={sid} size={42} troopColor={isLive ? 'var(--ember)' : 'var(--slate)'} delay={i * .3}/>
+                  <div className="mono" style={{ fontSize:8.5, letterSpacing:'.12em', color:'var(--char)' }}>
+                    {R_BH.find(c => c.id === sid).name}
+                  </div>
+                  <div className="mono" style={{ fontSize:8, color:isLive ? '#4caf6a' : 'var(--slate)', letterSpacing:'.1em' }}>
+                    {isLive ? '✓ done' : '○ idle'}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', letterSpacing:'.12em', display:'flex', justifyContent:'space-between', marginTop:4 }}>
+            <span>{active} of 3 subs returned</span>
+            <span>budget: 12k / 50k tok</span>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function DemoTone() {
+      const variants = [
+        { label:'Formal',   text:'We regret to inform you that your reservation has been canceled.' },
+        { label:'Friendly', text:"Heads up — we had to cancel your booking. Want me to find another?" },
+        { label:'Punchy',   text:"Booking's off. I'll line up the next one — say when." },
+        { label:'Camp',     text:"Bunk's gone, friend. I'll pitch you a new tent — just say the word." },
+      ];
+      const step = useStep(variants.length, 1700);
+      const v = variants[step];
+      return (
+        <DemoCard camperId={21} patches={['tone','evals']} cta="Tune with GUSTO" accent="var(--berry)">
+          <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', letterSpacing:'.12em', textTransform:'uppercase', display:'flex', justifyContent:'space-between', marginBottom:8 }}>
+            <span>tone</span><span>{v.label}</span>
+          </div>
+          <div style={{ position:'relative', height:28, marginBottom:14 }}>
+            <div style={{ position:'absolute', top:13, left:0, right:0, height:2, background:'var(--mist)', borderRadius:2 }}/>
+            <div style={{ position:'absolute', top:13, left:0, width:`${(step / (variants.length - 1)) * 100}%`, height:2, background:'var(--berry)', borderRadius:2, transition:'width .5s' }}/>
+            {variants.map((_, i) => (
+              <div key={i} style={{
+                position:'absolute', top:6, left:`${(i / (variants.length - 1)) * 100}%`,
+                width:16, height:16, marginLeft:-8, borderRadius:'50%',
+                background:i === step ? 'var(--berry)' : 'var(--white)',
+                border:`2px solid ${i <= step ? 'var(--berry)' : 'var(--mist)'}`,
+                transition:'all .3s',
+              }}/>
+            ))}
+          </div>
+          <div className="mono" style={{ fontSize:8.5, color:'var(--slate)', letterSpacing:'.12em', textTransform:'uppercase', display:'flex', justifyContent:'space-between', marginBottom:8 }}>
+            {variants.map(x => <span key={x.label}>{x.label}</span>)}
+          </div>
+          <div style={{
+            background:'var(--white)', border:'1px solid var(--line)', borderRadius:6,
+            padding:'14px 16px', fontFamily:'var(--f-serif)', fontStyle:'italic',
+            fontSize:14, lineHeight:1.5, color:'var(--char)', minHeight:80,
+            position:'relative',
+          }}>
+            <div style={{ fontFamily:'var(--f-display)', fontSize:32, color:'var(--berry)', position:'absolute', top:2, left:8, opacity:.35, lineHeight:1 }}>"</div>
+            <div style={{ paddingLeft:18 }}>{v.text}</div>
+          </div>
+        </DemoCard>
+      );
+    }
+
+    function LPBunkhouse() {
+      return (
+        <section id="bunkhouse" style={{
+          padding:'120px 40px 100px', background:'var(--canvas)', position:'relative',
+        }}>
+          <style>{`
+            @keyframes bhBob   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+            @keyframes bhSpin  { to { transform: rotate(360deg); } }
+            @keyframes bhPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: .65; } }
+            @keyframes bhBlink { 50% { opacity: 0; } }
+            @keyframes bhBoxIn { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+          `}</style>
+          <div style={{ maxWidth:1240, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.15fr 1fr', gap:56, alignItems:'flex-end', marginBottom:18 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>★ The bunkhouse · live demos ★</div>
+                <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 96px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+                  Every camper,<br/>in their own <span style={{ color:'var(--ember)' }}>component</span>.
+                </h2>
+              </div>
+              <p className="serif" style={{ fontSize:21, fontStyle:'italic', color:'var(--char)', lineHeight:1.45, paddingBottom:12 }}>
+                Other schools hand you a chatbot. We build a custom UI around each agent so you can
+                <span style={{ color:'var(--ember)' }}> see </span>
+                how they behave — streaming, retrieving, calling tools, screwing up. The nine demos below are running on this page, right now.
+              </p>
+            </div>
+            <div style={{
+              display:'flex', flexWrap:'wrap', gap:22,
+              padding:'14px 22px', background:'var(--ink)', color:'var(--canvas)',
+              borderRadius:'var(--r-3)', marginBottom:28, alignItems:'center',
+              fontFamily:'var(--f-mono)', fontSize:11, letterSpacing:'.14em', textTransform:'uppercase',
+            }}>
+              <span style={{ color:'var(--sun)' }}>● 9 of 25 campers shown</span>
+              <span style={{ opacity:.65 }}>· animations are real states, not mock-ups</span>
+              <span style={{ marginLeft:'auto', display:'inline-flex', gap:18, opacity:.75, flexWrap:'wrap' }}>
+                <span>chat</span><span>· vision</span><span>· retrieval</span><span>· tools</span><span>· schema</span><span>· streaming</span><span>· latency</span><span>· orchestration</span><span>· tone</span>
+              </span>
+            </div>
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:16 }}>
+              <DemoChat/><DemoVision/><DemoRetrieval/>
+              <DemoTools/><DemoSchema/><DemoStream/>
+              <DemoLatency/><DemoSubagents/><DemoTone/>
+            </div>
+            <div style={{
+              marginTop:32, padding:'20px 26px',
+              background:'var(--birch)', border:'1.5px dashed var(--ink)', borderRadius:'var(--r-3)',
+              display:'flex', justifyContent:'space-between', alignItems:'center', gap:18, flexWrap:'wrap',
+            }}>
+              <div style={{ display:'flex', alignItems:'center', gap:14 }}>
+                <span style={{ display:'inline-flex' }}>
+                  {[2, 4, 11, 17].map((id, i) => (
+                    <span key={id} style={{ marginLeft:i === 0 ? 0 : -14, display:'inline-block' }}>
+                      <LivePortrait id={id} size={36} troopColor="var(--canvas)" delay={i * .4}/>
+                    </span>
+                  ))}
+                </span>
+                <div>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:22, lineHeight:1 }}>
+                    Plus 16 more campers, each with their own working component.
+                  </div>
+                  <div className="serif" style={{ fontStyle:'italic', color:'var(--slate)', marginTop:4, fontSize:14 }}>
+                    Memory keepers, drift watchers, eval adversaries, terminal runners — meet the whole roster below.
+                  </div>
+                </div>
+              </div>
+              <Button variant="primary" size="md" icon="map">See full roster</Button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    window.AAC_BUNKHOUSE = { LPBunkhouse };
+  </script>
+
+  <!-- CURRICULUM + COACHING — 12-skill explorer + weekly rituals + counselor cards -->
+  <script type="text/babel">
+    const { PATCHES:P_CR, ROSTER:R_CR, TROOPS:T_CR } = window.AAC_DATA;
+
+    const CURRICULUM = [
+      { id:'plan',   week:1, glyph:'map',     color:'forest',
+        title:'Decomposition & planning',
+        sub:'Turn a fuzzy goal into a reliable sequence of steps an agent can actually run.',
+        teaches:['ReAct & Plan-and-Solve patterns','Failure-mode taxonomies','Recovery on a stuck sub-step'],
+        camper:20 },
+      { id:'prom',   week:1, glyph:'prompt',  color:'ember',
+        title:'Prompt engineering, on purpose',
+        sub:'System prompts that survive contact with users — including ones who are mean to your agent.',
+        teaches:['Role, context & format scaffolding','Few-shot vs. zero-shot tradeoffs','Defensive phrasing for safety'],
+        camper:6 },
+      { id:'tool',   week:2, glyph:'wrench',  color:'ember',
+        title:'Tool use & function calling',
+        sub:'Wire your agent to the real world — APIs, calculators, calendars — and stop hallucinating.',
+        teaches:['JSON-schema tool definitions','Argument validation & retries','Tool selection vs. tool chaining'],
+        camper:18 },
+      { id:'retr',   week:3, glyph:'compass', color:'lake',
+        title:'Retrieval & RAG',
+        sub:'Build a memory of your own documents, then make your agent cite them like it means it.',
+        teaches:['Chunking, embeddings & hybrid search','Reranking with cross-encoders','Citation grounding & traceability'],
+        camper:22 },
+      { id:'memo',   week:3, glyph:'knot',    color:'berry',
+        title:'Session & long memory',
+        sub:'Make your agent remember without losing its mind across a 40-turn conversation.',
+        teaches:['Working-memory summarization','User-profile keys & writeback','When NOT to remember'],
+        camper:17 },
+      { id:'orch',   week:4, glyph:'compass', color:'sun',
+        title:'Sub-agents & orchestration',
+        sub:'One supervisor, many workers — split the job and merge the results without crashing the budget.',
+        teaches:['Map-reduce on tasks','Token & cost budgeting','Deadlocks and how to break them'],
+        camper:20 },
+      { id:'eval',   week:5, glyph:'badge',   color:'pine',
+        title:'Evals you can defend',
+        sub:'Write a real test suite. Argue with your own agent. Ship only when the suite is green.',
+        teaches:['Rubrics & LLM-as-judge','Adversarial test design','Regression dashboards'],
+        camper:14 },
+      { id:'safe',   week:5, glyph:'shield',  color:'forest',
+        title:'Guardrails & red-team',
+        sub:'Stop the jailbreak, refuse the wrong tool call, log the rest. Boring is good, here.',
+        teaches:['Input/output classifiers','Tool allow-listing','Audit trails & escalation'],
+        camper:12 },
+      { id:'stream', week:6, glyph:'wave',    color:'lake',
+        title:'Streaming & responsiveness',
+        sub:"First-token time isn't a vibe — it's an engineering target. Hit it.",
+        teaches:['Token streaming UX','Speculative & partial UIs','p50 vs p99 tradeoffs'],
+        camper:8 },
+      { id:'vis',    week:6, glyph:'eye',     color:'ember',
+        title:'Vision & multimodal',
+        sub:'Read a screenshot, parse a PDF, click the right button. Same agent, more senses.',
+        teaches:['Image grounding & bounding','Document layout parsing','OCR vs vision-native models'],
+        camper:16 },
+      { id:'voice',  week:7, glyph:'mic',     color:'berry',
+        title:'Voice & realtime',
+        sub:"Sub-300ms loops. Turn-taking that doesn't trample the user.",
+        teaches:['Endpointing & VAD','Streaming TTS pipelines','Interruptibility'],
+        camper:13 },
+      { id:'ship',   week:8, glyph:'flag',    color:'pine',
+        title:'Ship, monitor, iterate',
+        sub:'Deploy your agent for real users, watch the dashboards, and fix what the field finds.',
+        teaches:['Drift & quality monitoring','Cost-aware caching','Incident playbooks'],
+        camper:24 },
+    ];
+
+    function LPCurriculum() {
+      const [active, setActive] = React.useState('tool');
+      const skill = CURRICULUM.find(s => s.id === active) || CURRICULUM[0];
+      const camper = R_CR.find(c => c.id === skill.camper);
+      const padded = String(skill.camper).padStart(2, '0');
+      return (
+        <section id="skills" style={{
+          padding:'120px 40px 100px', background:'var(--birch)', position:'relative',
+        }}>
+          <div style={{ maxWidth:1240, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.1fr 1fr', gap:48, alignItems:'flex-end', marginBottom:56 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>★ The curriculum · 8 weeks, 12 skills ★</div>
+                <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 88px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+                  The actual<br/>job, broken<br/>into <span style={{ color:'var(--ember)' }}>patches</span>.
+                </h2>
+              </div>
+              <p className="serif" style={{ fontSize:19, fontStyle:'italic', color:'var(--char)', lineHeight:1.45, paddingBottom:14 }}>
+                We don't teach "AI" — we teach the twelve specific things engineers do to make an agent reliable. Tap a patch on the left to read the week, then meet the camper who specializes in it.
+              </p>
+            </div>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1.4fr', gap:16 }}>
+              {/* Skill rail */}
+              <div style={{ background:'var(--white)', border:'1.5px solid var(--ink)', borderRadius:'var(--r-3)', overflow:'hidden', boxShadow:'var(--sh-card)' }}>
+                {CURRICULUM.map((s, i) => {
+                  const isActive = s.id === active;
+                  return (
+                    <button key={s.id} onClick={() => setActive(s.id)} style={{
+                      width:'100%', display:'flex', alignItems:'center', gap:14,
+                      padding:'12px 16px', textAlign:'left', cursor:'pointer',
+                      background:isActive ? 'var(--canvas)' : 'transparent',
+                      border:'none', borderTop:i ? '1px dashed var(--line)' : 'none',
+                      borderLeft:`4px solid ${isActive ? 'var(--ember)' : 'transparent'}`,
+                      transition:'background .15s',
+                    }}>
+                      <span className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.14em', minWidth:44 }}>
+                        WK {String(s.week).padStart(2,'0')}
+                      </span>
+                      <Patch glyph={s.glyph} color={s.color} label="" size="sm"/>
+                      <div style={{ flex:1, minWidth:0 }}>
+                        <div style={{ fontFamily:'var(--f-display)', fontSize:16, lineHeight:1.1, letterSpacing:'.01em' }}>{s.title}</div>
+                        <div className="mono" style={{ fontSize:9.5, color:'var(--slate)', letterSpacing:'.1em', textTransform:'uppercase', marginTop:3 }}>
+                          {s.teaches.length} lessons · 1 evaluation
+                        </div>
+                      </div>
+                      <span style={{ color:isActive ? 'var(--ember)' : 'var(--mist)', fontSize:18, fontFamily:'var(--f-display)' }}>›</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* Detail panel */}
+              <div style={{ background:'var(--white)', border:'1.5px solid var(--ink)', borderRadius:'var(--r-3)', padding:32, boxShadow:'var(--sh-card)', display:'flex', flexDirection:'column', position:'relative', overflow:'hidden' }}>
+                <div style={{ position:'absolute', right:-30, bottom:-30, opacity:.12 }}>
+                  <Patch glyph={skill.glyph} color={skill.color} label="" size="lg"/>
+                </div>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:16, marginBottom:18 }}>
+                  <div>
+                    <div className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.16em' }}>★ WEEK {skill.week} · PATCH {skill.id.toUpperCase()}</div>
+                    <div style={{ fontFamily:'var(--f-display)', fontSize:42, lineHeight:1, letterSpacing:'-.005em', marginTop:8, maxWidth:'14ch' }}>{skill.title}</div>
+                  </div>
+                  <Patch glyph={skill.glyph} color={skill.color} label="" size="md"/>
+                </div>
+                <p className="serif" style={{ fontSize:19, fontStyle:'italic', color:'var(--char)', lineHeight:1.4, maxWidth:'46ch', position:'relative' }}>{skill.sub}</p>
+                <div style={{ marginTop:24, position:'relative' }}>
+                  <div className="mono" style={{ fontSize:10, color:'var(--slate)', letterSpacing:'.14em', textTransform:'uppercase', marginBottom:10 }}>What you'll build</div>
+                  <ul style={{ listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:8 }}>
+                    {skill.teaches.map((l, i) => (
+                      <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:10, fontFamily:'var(--f-sans)', fontSize:15, color:'var(--ink)' }}>
+                        <span style={{ width:18, height:18, borderRadius:4, background:'var(--ink)', color:'var(--canvas)', fontFamily:'var(--f-mono)', fontSize:10, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:1, letterSpacing:0 }}>{i+1}</span>
+                        <span>{l}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div style={{ marginTop:22, padding:'12px 16px', background:'var(--canvas)', border:'1px dashed var(--ink)', borderRadius:'var(--r-3)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:14, position:'relative' }}>
+                  <div>
+                    <div className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.14em', textTransform:'uppercase' }}>★ The evaluation</div>
+                    <div className="serif" style={{ fontSize:14, fontStyle:'italic', color:'var(--char)', marginTop:3, lineHeight:1.35, maxWidth:'36ch' }}>
+                      Build it, ship it to a held-out test set, score above 80%. Otherwise, it's not your patch.
+                    </div>
+                  </div>
+                  <div style={{ textAlign:'right' }}>
+                    <div style={{ fontFamily:'var(--f-display)', fontSize:30, color:'var(--forest)', lineHeight:1 }}>≥ 80%</div>
+                    <div className="mono" style={{ fontSize:9, color:'var(--slate)', letterSpacing:'.12em' }}>to earn the patch</div>
+                  </div>
+                </div>
+                <div style={{ marginTop:22, display:'flex', alignItems:'center', gap:14, padding:'14px 16px', background:'var(--ink)', color:'var(--canvas)', borderRadius:'var(--r-3)', position:'relative' }}>
+                  <img src={`assets/agents/agent-${padded}.png`} alt={camper.name}
+                    style={{ width:56, height:56, borderRadius:'50%', objectFit:'cover', border:`2px solid ${T_CR.find(t => t.key === camper.troop).color}` }}/>
+                  <div style={{ flex:1 }}>
+                    <div className="mono" style={{ fontSize:9.5, color:'var(--sun)', letterSpacing:'.14em' }}>★ SPECIALIST CAMPER</div>
+                    <div style={{ fontFamily:'var(--f-display)', fontSize:22, lineHeight:1, marginTop:4 }}>{camper.name}</div>
+                    <div className="serif" style={{ fontSize:13, fontStyle:'italic', color:'var(--mist)', marginTop:4 }}>
+                      {camper.role} · meet them in the bunkhouse above.
+                    </div>
+                  </div>
+                  <span className="mono" style={{ fontSize:10, color:'var(--canvas)', letterSpacing:'.14em', opacity:.8 }}>{camper.rank.toUpperCase()}</span>
+                </div>
+              </div>
+            </div>
+            {/* Weekly bar */}
+            <div style={{ marginTop:36, display:'grid', gridTemplateColumns:'repeat(8, 1fr)', gap:8 }}>
+              {Array.from({ length:8 }).map((_, w) => {
+                const week = w + 1;
+                const items = CURRICULUM.filter(s => s.week === week);
+                return (
+                  <div key={w} style={{
+                    padding:'12px 12px 10px', background:'var(--white)',
+                    border:'1px solid var(--line)', borderRadius:'var(--r-3)',
+                    display:'flex', flexDirection:'column', gap:6, minHeight:80,
+                  }}>
+                    <div className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.14em' }}>WK {String(week).padStart(2,'0')}</div>
+                    {items.map(it => (
+                      <div key={it.id} style={{ fontFamily:'var(--f-display)', fontSize:12, lineHeight:1.05, letterSpacing:'.01em' }}>
+                        {it.title.split(' ')[0]}
+                      </div>
+                    ))}
+                    {items.length === 0 && <div style={{ fontFamily:'var(--f-serif)', fontStyle:'italic', fontSize:12, color:'var(--slate)' }}>capstone</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function LPCoaching() {
+      const counselors = [
+        { id:5,  name:'Dr. Maya Eriksen', role:'Camp Director',           short:'CURRICULUM',  bio:'Trained agents for two big platforms before this. Reviews every camper\'s capstone.' },
+        { id:2,  name:'Rafe Holcomb',     role:'Head of Counselors',      short:'DAILY 1:1S',  bio:'Old-Index alum, \'12. Runs the morning standups. Lets you talk first.' },
+        { id:14, name:'Priya Mehta',      role:'Director of Evaluations', short:'YOUR RUBRIC', bio:'Writes the test suite. Will not let you skip the eval. Sorry.' },
+        { id:13, name:'Frank Okafor',     role:'Latency Lifeguard',       short:'INCIDENTS',   bio:'Pages on any agent over 300ms. Brings coffee to the post-mortem.' },
+      ];
+      const rituals = [
+        { time:'Mon · 9am',  name:'Morning standup',  desc:'Everyone shows what they shipped. 8 minutes max.', icon:'sunrise' },
+        { time:'Tue · 2pm',  name:'Office hours',     desc:'Drop in with your stuck agent. Counselor pair-debugs with you.', icon:'wrench' },
+        { time:'Wed · 7pm',  name:'Eval night',       desc:'Test suites run live. We watch your agent fail, then fix it.', icon:'shield' },
+        { time:'Fri · 4pm',  name:'Campfire review',  desc:'One camper presents. Counselor critiques on the record.', icon:'fire' },
+        { time:'Sat · 10am', name:'Async portfolio',  desc:'Counselor leaves comments on your repo over the weekend.', icon:'badge' },
+      ];
+      return (
+        <section id="counselors" style={{
+          padding:'120px 40px 100px', background:'var(--canvas)',
+        }}>
+          <div style={{ maxWidth:1240, margin:'0 auto' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'1.1fr 1fr', gap:48, alignItems:'flex-end', marginBottom:56 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom:16 }}>★ The coaching · why this works ★</div>
+                <h2 style={{ fontFamily:'var(--f-display)', fontSize:'clamp(54px, 6vw, 88px)', lineHeight:.88, letterSpacing:'-.01em' }}>
+                  A counselor is<br/>watching your<br/><span style={{ color:'var(--ember)' }}>agent</span> with you.
+                </h2>
+              </div>
+              <p className="serif" style={{ fontSize:19, fontStyle:'italic', color:'var(--char)', lineHeight:1.45, paddingBottom:14 }}>
+                The components on this page aren't just for show — they're the workspace where every camper builds, evaluates, and gets reviewed. A real human reads your transcripts, scores your evals, and tells you what to try next.
+              </p>
+            </div>
+            {/* Weekly rituals */}
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(5, 1fr)', gap:10, marginBottom:48 }}>
+              {rituals.map((r, i) => (
+                <div key={i} style={{
+                  background:'var(--white)', border:'1.5px solid var(--ink)',
+                  borderRadius:'var(--r-3)', padding:'20px 18px',
+                  display:'flex', flexDirection:'column', gap:10, minHeight:200,
+                  boxShadow:'var(--sh-card)', position:'relative',
+                }}>
+                  <div className="mono" style={{ fontSize:10, color:'var(--ember)', letterSpacing:'.14em', textTransform:'uppercase' }}>{r.time}</div>
+                  <div style={{
+                    width:42, height:42, borderRadius:'50%', background:'var(--ember)',
+                    display:'flex', alignItems:'center', justifyContent:'center',
+                  }}>
+                    <Glyph name={r.icon} size={22} stroke="var(--canvas)"/>
+                  </div>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:20, lineHeight:1.05, letterSpacing:'.01em' }}>{r.name}</div>
+                  <div className="serif" style={{ fontSize:13.5, color:'var(--char)', fontStyle:'italic', lineHeight:1.4 }}>{r.desc}</div>
+                  <div className="mono" style={{ position:'absolute', top:16, right:16, fontSize:11, color:'var(--ember)', letterSpacing:'.14em' }}>0{i+1}</div>
+                </div>
+              ))}
+            </div>
+            {/* Counselors */}
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:16 }}>
+              {counselors.map(c => {
+                const padded = String(c.id).padStart(2,'0');
+                return (
+                  <div key={c.id} style={{
+                    background:'var(--white)', border:'1.5px solid var(--ink)',
+                    borderRadius:'var(--r-3)', overflow:'hidden', boxShadow:'var(--sh-card)',
+                    display:'flex', flexDirection:'column',
+                  }}>
+                    <div style={{ aspectRatio:'4 / 5', background:'#6c7375', position:'relative' }}>
+                      <img src={`assets/agents/agent-${padded}.png`} alt={c.name} style={{ width:'100%', height:'100%', objectFit:'cover' }}/>
+                      <div style={{ position:'absolute', top:12, left:12, padding:'3px 9px', borderRadius:'var(--r-pill)', background:'var(--ember)', color:'var(--canvas)', fontFamily:'var(--f-mono)', fontSize:9, letterSpacing:'.14em', textTransform:'uppercase', fontWeight:700 }}>★ Counselor</div>
+                      <div style={{ position:'absolute', bottom:0, left:0, right:0, padding:'14px 14px 12px', background:'linear-gradient(to top, rgba(26,29,32,.92), transparent)', color:'var(--canvas)' }}>
+                        <div className="mono" style={{ fontSize:9, letterSpacing:'.18em', color:'var(--sun)' }}>★ OWNS · {c.short}</div>
+                      </div>
+                    </div>
+                    <div style={{ padding:'16px 18px 18px' }}>
+                      <div style={{ fontFamily:'var(--f-display)', fontSize:20, lineHeight:1.05 }}>{c.name}</div>
+                      <div className="mono" style={{ fontSize:10, letterSpacing:'.14em', color:'var(--ember)', textTransform:'uppercase', marginTop:4 }}>{c.role}</div>
+                      <p className="serif" style={{ fontSize:13.5, fontStyle:'italic', color:'var(--char)', marginTop:10, lineHeight:1.4 }}>{c.bio}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {/* Stats strip */}
+            <div style={{
+              marginTop:36, display:'grid', gridTemplateColumns:'repeat(4, 1fr)',
+              border:'1.5px solid var(--ink)', borderRadius:'var(--r-3)', overflow:'hidden',
+            }}>
+              {[['1 : 6','Counselor to camper'],['2 hrs','Weekly 1:1 minimum'],['<24h','Avg code-review turnaround'],['12','Patches you can earn']].map(([n, l], i) => (
+                <div key={i} style={{ padding:'20px 24px', borderRight:i < 3 ? '1px dashed var(--ink)' : 'none', background:i % 2 ? 'var(--birch)' : 'var(--white)' }}>
+                  <div style={{ fontFamily:'var(--f-display)', fontSize:42, lineHeight:1, color:'var(--ember)' }}>{n}</div>
+                  <div className="mono" style={{ fontSize:10.5, letterSpacing:'.14em', textTransform:'uppercase', color:'var(--char)', marginTop:8 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    window.AAC_CURRICULUM = { LPCurriculum, LPCoaching };
+  </script>
+
+  <!-- APP — render full landing with hero variant toggle (?hero=poster) -->
+  <script type="text/babel">
+    const { LPNav, HeroWordmark, HeroPoster, LPMission, LPRoster } = window.AAC_LANDING_A;
+    const { LPPinPatch, LPFaq, LPFinalCTA, LPFooter } = window.AAC_LANDING_B;
+    const { LPBunkhouse } = window.AAC_BUNKHOUSE;
+    const { LPCurriculum, LPCoaching } = window.AAC_CURRICULUM;
+
+    function App() {
+      const initial = (new URLSearchParams(location.search).get('hero') === 'wordmark') ? 'wordmark' : 'poster';
+      const [hero, setHero] = React.useState(initial);
+      return (
+        <React.Fragment>
+          <div className="hero-toggle" role="tablist" aria-label="Hero style">
+            <button data-on={hero === 'wordmark' ? '1' : '0'} onClick={() => setHero('wordmark')}>Wordmark</button>
+            <button data-on={hero === 'poster' ? '1' : '0'} onClick={() => setHero('poster')}>Poster</button>
+          </div>
+          <div className="lp-page" style={{ background:'var(--canvas)', color:'var(--fg)', fontFamily:'var(--f-sans)' }}>
+            <LPNav/>
+            {hero === 'poster' ? <HeroPoster/> : <HeroWordmark/>}
+            <LPMission/>
+            <LPBunkhouse/>
+            <LPCurriculum/>
+            <LPCoaching/>
+            <LPRoster/>
+            <LPPinPatch/>
+            <LPFaq/>
+            <LPFinalCTA/>
+            <LPFooter/>
+          </div>
+        </React.Fragment>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('app')).render(<App/>);
+  </script>
+</body>
+</html>
